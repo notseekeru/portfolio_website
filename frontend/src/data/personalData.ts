@@ -72,8 +72,8 @@ const personalData: PersonalData = {
         {
             title: "Cloud Native  — Terraform & Kubernetes + ArgoCD GitOps",
             description:
-                "Provisioned DigitalOcean infrastructure with Terraform using modular .tf files and secure variable management, integrated dynamic Ansible inventories, deployed a 3-node Kubernetes cluster with ArgoCD GitOps, and hardened containers with tmpfs/readonly root filesystems. Extended the same GitOps pattern to a self-hosted k3s cluster with two environments rendered from one kustomize base (separate namespace, secret and managed database per env), both reconciled by ArgoCD.",
-            techStack: ["Terraform", "DigitalOcean", "Kubernetes", "ArgoCD", "Ansible", "GitHub Actions"],
+                "Provisioned AWS and Cloudflare infrastructure with Terraform using modular .tf files and secure variable management, integrated dynamic Ansible inventories, reconciled a k3s cluster through ArgoCD GitOps after retiring the earlier DigitalOcean droplet and DOKS modules, and hardened containers with tmpfs/readonly root filesystems. Extended the same GitOps pattern to a self-hosted k3s cluster with two environments rendered from one kustomize base (separate namespace, secret and managed database per env), both reconciled by ArgoCD. Terraform state now lives in Postgres on Neon through the pg backend, one schema per module, with the R2 wrapper and its backend flags retired.",
+            techStack: ["Terraform", "AWS", "Cloudflare", "Kubernetes", "ArgoCD", "Ansible", "GitHub Actions"],
             favorite: true,
             video: "/project2.webm",
             github: "https://github.com/notseekeru/terraform",
@@ -175,6 +175,7 @@ const personalData: PersonalData = {
             video: "/maxterview.mp4",
             link: "https://maxterview.seekeru.tech",
             icon: "SiReact",
+            blogs: ["what-shipping-a-real-product-actually-took"],
         },
         // {
         //     title: "Systems Programming — HTTP Server in C with Raw Sockets",
