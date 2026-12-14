@@ -16,12 +16,10 @@ FROM base AS dev
 
 EXPOSE 5174
 
-CMD ["npm", "run", "dev", "--", "--host"]
+CMD ["npm", "run", "dev"]
 
 FROM base AS builder
 
-# No ARG: Vite reads frontend/.env.production (committed, public value) during `npm run build`.
-# The publishable key is not a secret — it ships in dist/assets/*.js by design.
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31.7@sha256:09b0d3eda2aa592d2487f284519419015cab010d7df16cd0fe224b585fc60eb6 AS prod
@@ -35,6 +33,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 USER 101
 
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/out /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 

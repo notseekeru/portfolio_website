@@ -1,5 +1,6 @@
 import personalData, { type ProjectItem } from "../data/personalData";
 import { loadBlogs, type BlogPost } from "./blogLoader";
+import { SITE_URL } from "./site";
 
 export const LATEST_BLOG_CAP = 4;
 
@@ -35,8 +36,8 @@ function projectsSection(projects: ProjectItem[]): string {
     return `${body}\n`;
 }
 
-async function latestBlogsSection(cap: number): Promise<string> {
-    const all: BlogPost[] = await loadBlogs();
+function latestBlogsSection(cap: number): string {
+    const all: BlogPost[] = loadBlogs();
     const latest = all.slice(0, cap);
     if (latest.length === 0) return "";
 
@@ -50,7 +51,7 @@ async function latestBlogsSection(cap: number): Promise<string> {
     return `${parts.join("\n\n---\n\n")}\n`;
 }
 
-export async function buildPortfolioMarkdown(): Promise<string> {
+export function buildPortfolioMarkdown(): string {
     const { status, title, location, email, bio, github, linkedin, education, projects, name } = personalData;
 
     const note = `> *This markdown was from the portfolio website with convenient copy button for parsing/AI evaluation purposes, so you don't have to ctrl + a, ctrl + c, and paste it with missing details from outside the DOM.*\n`;
@@ -63,9 +64,9 @@ export async function buildPortfolioMarkdown(): Promise<string> {
 
     const architecture = ["One map covering the Pi 5 homelab and the AWS stack.", "", "![Infrastructure map](/infra-stack.png)"].join("\n");
 
-    const sections = [note, intro, sectionIf("Education", edu), sectionIf("Projects", projectsSection(projects)), sectionIf("Architecture", architecture), sectionIf("Latest Blog Posts", await latestBlogsSection(LATEST_BLOG_CAP))];
+    const sections = [note, intro, sectionIf("Education", edu), sectionIf("Projects", projectsSection(projects)), sectionIf("Architecture", architecture), sectionIf("Latest Blog Posts", latestBlogsSection(LATEST_BLOG_CAP))];
 
-    sections.push("", "---", "", `_Generated from https://portfolio.seekeru.tech — full portfolio, ${new Date().toISOString().slice(0, 10)}._`, "");
+    sections.push("", "---", "", `_Generated from ${SITE_URL} — full portfolio, ${new Date().toISOString().slice(0, 10)}._`, "");
 
     return stripTrailingNewlines(sections.join("\n"));
 }

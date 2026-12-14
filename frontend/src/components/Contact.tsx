@@ -1,3 +1,5 @@
+"use client";
+
 import personalData from "../data/personalData";
 import * as m from "motion/react-m";
 import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";

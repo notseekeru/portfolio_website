@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import InteractiveMermaid from "../utils/InteractiveMermaid";

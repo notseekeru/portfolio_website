@@ -4,7 +4,7 @@
 [![CI](https://github.com/notseekeru/portfolio_website/actions/workflows/ci-pipeline.yml/badge.svg)](https://github.com/notseekeru/portfolio_website/actions)
 [![CD](https://github.com/notseekeru/portfolio_website/actions/workflows/cd-pipeline.yml/badge.svg)](https://github.com/notseekeru/portfolio_website/actions)
 
-Single-page portfolio website: React 19 + TypeScript + Vite + Tailwind 4, containerized with Docker and deployed via a GitOps pipeline.
+Single-page portfolio website: React 19 + TypeScript + Next.js static export + Tailwind 4, containerized with Docker and deployed via a GitOps pipeline.
 
 ## Features
 
@@ -18,7 +18,7 @@ Single-page portfolio website: React 19 + TypeScript + Vite + Tailwind 4, contai
 
 | Layer         | Stack                                                          |
 | ------------- | -------------------------------------------------------------- |
-| Frontend      | React 19, TypeScript, Vite, Tailwind CSS 4, Mermaid, PrismJS   |
+| Frontend      | React 19, TypeScript, Next.js, Tailwind CSS 4, Mermaid, PrismJS |
 | Container     | Docker (multi-stage dev/prod targets in `frontend/Dockerfile`) |
 | Orchestration | Docker Compose, Nginx ingress                                  |
 | Networking    | Cloudflare Tunnel (cloudflared), Tailscale                     |
@@ -118,7 +118,7 @@ VS Code: add under `mcp` in `.vscode/mcp.json` / workspace settings.
 ## Project Structure
 
 ```
-├── frontend/          # React app (src, Dockerfile, nginx.conf, vite.config)
+├── frontend/          # Next.js app (src, Dockerfile, nginx.conf, next.config)
 ├── scripts/           # port-claimer.sh
 ├── .github/workflows/ # CI + CD pipelines
 ├── Makefile           # compose wrapper (dev/prod)

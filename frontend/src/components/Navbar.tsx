@@ -1,7 +1,10 @@
+"use client";
+
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { slideIn, stagger } from "../utils/reveal";
 
 import personalData from "../data/personalData";
@@ -15,10 +18,10 @@ const navLinks = [
     { label: "Contact", path: "/#contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ doc }: { doc: string }) {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-    const location = useLocation();
+    const pathname = usePathname();
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -26,13 +29,13 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    const prevLocation = useRef(location);
+    const prevPathname = useRef(pathname);
     useEffect(() => {
-        if (prevLocation.current !== location) {
+        if (prevPathname.current !== pathname) {
             setMenuOpen(false);
-            prevLocation.current = location;
+            prevPathname.current = pathname;
         }
-    }, [location]);
+    }, [pathname]);
 
     useEffect(() => {
         const sectionIds = navLinks.map((l) => l.path.replace("/#", "")).filter((id) => id !== "");
@@ -64,9 +67,9 @@ export default function Navbar() {
         <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-ink/90 backdrop-blur-md border-b border-border" : "bg-transparent"}`}>
             <nav className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
                 <Link
-                    to="/"
+                    href="/"
                     onClick={() => {
-                        if (location.pathname === "/") {
+                        if (pathname === "/") {
                             window.scrollTo({ top: 0, behavior: "smooth" });
                         }
                     }}
@@ -78,23 +81,7 @@ export default function Navbar() {
                 <ul className="hidden md:flex items-center gap-8">
                     {navLinks.map((link) => (
                         <li key={link.path}>
-                            <Link
-                                to={link.path}
-                                onClick={
-                                    link.path.startsWith("/#") && location.pathname === "/"
-                                        ? (e) => {
-                                              e.preventDefault();
-                                              const targetId = link.path.substring(2);
-                                              const el = document.getElementById(targetId);
-                                              if (el) {
-                                                  el.scrollIntoView({ behavior: "smooth" });
-                                                  window.history.pushState({}, "", link.path);
-                                              }
-                                          }
-                                        : undefined
-                                }
-                                className="group relative text-sm text-muted hover:text-accent transition-colors duration-200"
-                            >
+                            <Link href={link.path} className="group relative text-sm text-muted hover:text-accent transition-colors duration-200">
                                 {link.label}
                                 <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
                             </Link>
@@ -102,7 +89,7 @@ export default function Navbar() {
                     ))}
                 </ul>
                 <div className="hidden md:flex items-center gap-3">
-                    <CopyPortfolio />
+                    <CopyPortfolio doc={doc} />
                     <a href={`mailto:${personalData?.email}`} className="inline-flex items-center gap-2 text-xs font-mono px-4 py-2 border border-border text-muted hover:text-accent hover:border-accent transition-all duration-200">
                         Email
                     </a>
@@ -121,22 +108,7 @@ export default function Navbar() {
                         <m.ul variants={stagger(0.06)} initial="hidden" animate="show" className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12 py-4 flex flex-col gap-4">
                             {navLinks.map((link) => (
                                 <m.li key={link.path} variants={slideIn}>
-                                    <Link
-                                        to={link.path}
-                                        onClick={(e) => {
-                                            if (link.path.startsWith("/#") && location.pathname === "/") {
-                                                e.preventDefault();
-                                                const targetId = link.path.substring(2);
-                                                const el = document.getElementById(targetId);
-                                                if (el) {
-                                                    el.scrollIntoView({ behavior: "smooth" });
-                                                    window.history.pushState({}, "", link.path);
-                                                }
-                                                setMenuOpen(false);
-                                            }
-                                        }}
-                                        className="block text-sm text-muted hover:text-accent transition-colors"
-                                    >
+                                    <Link href={link.path} onClick={() => setMenuOpen(false)} className="block text-sm text-muted hover:text-accent transition-colors">
                                         {link.label}
                                     </Link>
                                 </m.li>

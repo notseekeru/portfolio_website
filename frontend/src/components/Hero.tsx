@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import CopyPortfolio from "./CopyPortfolio";
@@ -6,7 +8,7 @@ import GitHubActivity from "./GitHubActivity";
 import { fade, maskRise, slideIn, stagger, rise } from "../utils/reveal";
 import { GitHubIcon, LinkedInIcon, MailIcon } from "./icons/Icons";
 
-export default function Hero() {
+export default function Hero({ doc }: { doc: string }) {
     return (
         <section className="py-16 sm:py-20 lg:py-32 relative">
             <div className="mx-auto max-w-shell px-6 sm:px-8 lg:px-12 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-center">
@@ -27,10 +29,10 @@ export default function Hero() {
                     </m.p>
 
                     <m.div variants={rise} className="mt-10 flex flex-wrap items-center gap-4">
-                        <Link to="/#contact" className="px-6 py-3.5 bg-accent text-ink font-semibold text-sm hover:bg-accent/85 transition-colors">
+                        <Link href="/#contact" className="px-6 py-3.5 bg-accent text-ink font-semibold text-sm hover:bg-accent/85 transition-colors">
                             Get in touch
                         </Link>
-                        <Link to="/#projects" className="px-6 py-3.5 border border-border text-bone font-medium text-sm hover:border-accent hover:text-accent transition-colors">
+                        <Link href="/#projects" className="px-6 py-3.5 border border-border text-bone font-medium text-sm hover:border-accent hover:text-accent transition-colors">
                             View work
                         </Link>
                     </m.div>
@@ -51,7 +53,7 @@ export default function Hero() {
                     </m.div>
 
                     <m.div variants={fade} className="mt-6">
-                        <CopyPortfolio />
+                        <CopyPortfolio doc={doc} />
                     </m.div>
                 </m.div>
 

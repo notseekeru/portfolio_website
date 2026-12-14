@@ -1,3 +1,5 @@
+"use client";
+
 import * as m from "motion/react-m";
 import { fade, maskRise, slideIn, stagger, revealViewport } from "../utils/reveal";
 
@@ -24,7 +26,7 @@ export default function InfrastructureDiagram() {
             <m.div variants={fade} initial="hidden" whileInView="show" viewport={revealViewport}>
                 <figure>
                     <a href={SOURCE} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-border">
-                        <img src={SOURCE} alt={ALT} width={1600} height={1300} className="block w-full h-auto" />
+                        <img src={SOURCE} alt={ALT} width={1600} height={1300} loading="lazy" className="block w-full h-auto" />
                     </a>
                     <figcaption className="mt-4 flex justify-end">
                         <a href={SOURCE} target="_blank" rel="noreferrer" className="font-mono text-xs text-muted hover:text-bone transition-colors">

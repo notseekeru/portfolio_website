@@ -1,12 +1,14 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";
 import { GitHubIcon } from "./icons/Icons";
-import { loadBlogs, type BlogPost } from "../utils/blogLoader";
+import type { BlogMeta } from "../utils/blogLoader";
 import type { ProjectItem } from "../data/personalData";
 
 import { SiReact, SiTerraform, SiGrafana, SiAnsible, SiRaspberrypi, SiNixos, SiC, SiN8N } from "react-icons/si";
@@ -30,7 +32,7 @@ const iconMap: Record<string, IconType> = {
 
 const displayAddress = (p: ProjectItem) => (p.link ?? p.github ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-export default function Projects() {
+export default function Projects({ posts }: { posts: BlogMeta[] }) {
     const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
     return (
@@ -55,7 +57,7 @@ export default function Projects() {
                 </m.div>
             </div>
 
-            <AnimatePresence>{activeProject && <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />}</AnimatePresence>
+            <AnimatePresence>{activeProject && <ProjectModal project={activeProject} posts={posts} onClose={() => setActiveProject(null)} />}</AnimatePresence>
         </div>
     );
 }
@@ -183,11 +185,12 @@ function ChevronRight({ size = 14 }: { size?: number }) {
 
 interface ProjectModalProps {
     project: ProjectItem;
+    posts: BlogMeta[];
     onClose: () => void;
 }
 
-function ProjectModal({ project, onClose }: ProjectModalProps) {
-    const [relatedBlogs, setRelatedBlogs] = useState<BlogPost[]>([]);
+function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
+    const relatedBlogs = (project.blogs ?? []).map((slug) => posts.find((b) => b.slug === slug)).filter((b): b is BlogMeta => Boolean(b));
     const address = displayAddress(project);
 
     useEffect(() => {
@@ -205,20 +208,6 @@ function ProjectModal({ project, onClose }: ProjectModalProps) {
         window.addEventListener("keydown", handleKey);
         return () => window.removeEventListener("keydown", handleKey);
     }, [onClose]);
-
-    useEffect(() => {
-        const slugs = project.blogs;
-        if (!slugs?.length) return;
-        let cancelled = false;
-        loadBlogs().then((all) => {
-            if (cancelled) return;
-            const ordered = slugs.map((slug) => all.find((b) => b.slug === slug)).filter((b): b is BlogPost => Boolean(b));
-            setRelatedBlogs(ordered);
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [project.blogs]);
 
     return createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -283,7 +272,7 @@ function ProjectModal({ project, onClose }: ProjectModalProps) {
                             <h4 className="font-mono text-xs tracking-widest text-accent mb-4">RELATED POSTS</h4>
                             <div className="flex flex-col gap-2">
                                 {relatedBlogs.map((blog) => (
-                                    <Link key={blog.slug} to={`/blog/${blog.slug}`} className="group/link flex items-center justify-between gap-4 px-4 py-3 border border-border bg-surface/40 hover:border-accent/40 transition-colors">
+                                    <Link key={blog.slug} href={`/blog/${blog.slug}`} className="group/link flex items-center justify-between gap-4 px-4 py-3 border border-border bg-surface/40 hover:border-accent/40 transition-colors">
                                         <div>
                                             <div className="text-sm text-bone group-hover/link:text-accent transition-colors">{blog.title}</div>
                                             {blog.date && <div className="text-xs text-zinc-600 font-mono mt-0.5">{new Date(blog.date).toLocaleDateString("en-US", { year: "numeric", month: "short" })}</div>}

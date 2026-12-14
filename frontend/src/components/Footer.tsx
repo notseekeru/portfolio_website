@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import { fade, revealViewport, stagger } from "../utils/reveal";
@@ -14,7 +16,7 @@ export default function Footer() {
                         <span className="text-muted mx-2">·</span>
                         <span className="text-muted text-sm">{personalData.title}</span>
                     </p>
-                    <p className="text-xs text-muted mt-1">{new Date().getFullYear()} · Built with React + Vite + Tailwind</p>
+                    <p className="text-xs text-muted mt-1">{new Date().getFullYear()} · Built with React + Next.js + Tailwind</p>
                 </m.div>
 
                 <m.nav variants={fade} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -25,7 +27,7 @@ export default function Footer() {
                         { label: "Blog", to: "/#blog" },
                         { label: "Contact", to: "/#contact" },
                     ].map((link) => (
-                        <Link key={link.to} to={link.to} className="text-xs text-muted hover:text-accent transition-colors">
+                        <Link key={link.to} href={link.to} className="text-xs text-muted hover:text-accent transition-colors">
                             {link.label}
                         </Link>
                     ))}

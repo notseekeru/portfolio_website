@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { parseFrontmatter } from "./frontmatter";
 
 export interface BlogPost {
@@ -11,23 +13,22 @@ export interface BlogPost {
     github?: string;
 }
 
-const blogModules = import.meta.glob("../content/blogs/*.md", {
-    query: "?raw",
-    import: "default",
-}) as Record<string, () => Promise<string>>;
+export type BlogMeta = Omit<BlogPost, "content">;
 
-function getSlugFromPath(path: string): string {
-    const filename = path.split("/").pop() ?? "";
-    return filename.replace(/\.md$/, "");
-}
+const BLOG_DIR = path.join(process.cwd(), "src/content/blogs");
 
-async function loadBlogs(): Promise<BlogPost[]> {
-    const entries = await Promise.all(
-        Object.entries(blogModules).map(async ([path, loader]) => {
-            const raw = await loader();
+let cache: BlogPost[] | null = null;
+
+function loadBlogs(): BlogPost[] {
+    if (cache) return cache;
+
+    const entries = fs
+        .readdirSync(BLOG_DIR)
+        .filter((name) => name.endsWith(".md"))
+        .map((name) => {
+            const slug = name.replace(/\.md$/, "");
+            const raw = fs.readFileSync(path.join(BLOG_DIR, name), "utf8");
             const { meta, content } = parseFrontmatter(raw);
-            const slug = getSlugFromPath(path);
-
             return {
                 slug,
                 title: meta.title || slug,
@@ -38,20 +39,31 @@ async function loadBlogs(): Promise<BlogPost[]> {
                 github: meta.github || "",
                 content,
             };
-        }),
-    );
+        });
 
     entries.sort((a, b) => {
         if (!a.date || !b.date) return 0;
         return new Date(b.date).getTime() - new Date(a.date).getTime();
     });
 
+    cache = entries;
     return entries;
 }
 
-async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
-    const blogs = await loadBlogs();
-    return blogs.find((b) => b.slug === slug) || null;
+function getBlogBySlug(slug: string): BlogPost | null {
+    return loadBlogs().find((b) => b.slug === slug) ?? null;
 }
 
-export { loadBlogs, getBlogBySlug };
+function toBlogMeta(post: BlogPost): BlogMeta {
+    return {
+        slug: post.slug,
+        title: post.title,
+        date: post.date,
+        description: post.description,
+        image: post.image,
+        favorite: post.favorite,
+        github: post.github,
+    };
+}
+
+export { loadBlogs, getBlogBySlug, toBlogMeta };

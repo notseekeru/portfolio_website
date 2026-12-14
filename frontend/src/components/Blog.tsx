@@ -1,23 +1,20 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { loadBlogs, type BlogPost } from "../utils/blogLoader";
+import type { BlogMeta } from "../utils/blogLoader";
 import { fade, maskRise, slideIn, stagger, revealViewport } from "../utils/reveal";
 
 const POSTS_PER_PAGE = 6;
 
-export default function Blog() {
-    const [blogs, setBlogs] = useState<BlogPost[]>([]);
+export default function Blog({ posts }: { posts: BlogMeta[] }) {
     const [currentPage, setCurrentPage] = useState(1);
 
-    useEffect(() => {
-        loadBlogs().then(setBlogs);
-    }, []);
-
-    const totalPages = Math.ceil(blogs.length / POSTS_PER_PAGE);
+    const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
     const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-    const visibleBlogs = blogs.slice(startIndex, startIndex + POSTS_PER_PAGE);
+    const visibleBlogs = posts.slice(startIndex, startIndex + POSTS_PER_PAGE);
 
     return (
         <div id="blog" className="py-16 sm:py-20 lg:py-24">
@@ -35,7 +32,7 @@ export default function Blog() {
                     </m.p>
                 </m.div>
 
-                {blogs.length === 0 ? (
+                {posts.length === 0 ? (
                     <p className="text-muted text-center py-20">No posts yet. Check back soon.</p>
                 ) : (
                     <AnimatePresence mode="wait">
@@ -76,7 +73,7 @@ export default function Blog() {
 }
 
 interface BlogRowProps {
-    post: BlogPost;
+    post: BlogMeta;
     index: number; // 0-based page-relative
     first: boolean;
 }
@@ -95,8 +92,8 @@ function Arrow() {
 }
 
 function BlogRow({ post, index, first }: BlogRowProps) {
-    const navigate = useNavigate();
-    const go = () => navigate(`/blog/${post.slug}`);
+    const router = useRouter();
+    const go = () => router.push(`/blog/${post.slug}`);
     const numeral = String(index + 1).padStart(2, "0");
 
     if (first) {
