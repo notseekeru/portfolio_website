@@ -28,7 +28,7 @@ I did not add an ORM. I would rather read the SQL I ship than learn another mapp
 
 The database runs on neon, I thought about running it on a PVC since I already have some of my apps running on a k3s stack on a Pi, but ultimately I just something like Neon for reaching out my comfort zone and stuff. The cost is latency, since every query crosses the network to a data center, plus a second vendor in the critical path.
 
-![Paper diagram of the floor: one base compose file with dev and prod overlays, a digest-pinned Postgres, CI running ruff, pytest, biome and tsc, and Renovate on dependency PRs. yoyo migrations keep each rollback in a separate file because the inline down block was read as part of the up step. No ORM, just the SQL as written, against Neon on the free tier in us-east-1.](/shipping-floor.png)
+![Paper diagram of the floor: one base compose file with dev and prod overlays, a digest-pinned Postgres, CI running ruff, pytest, biome and tsc, and Renovate on dependency PRs. yoyo migrations keep each rollback in a separate file because the inline down block was read as part of the up step. No ORM, just the SQL as written, against Neon on the free tier in us-east-1.](/shipping-floor.webp)
 
 ## How It Is Wired
 
@@ -36,7 +36,7 @@ Prod is one Neon project reached over its direct host, not the pooler. The poole
 
 Promotion has no ceremony. Green CI builds both images, Trivy scans them, and a job bumps the pinned tag in the gitops repo. The click moment was not the first payment. It was the app answering on its own domain for the first time, with the migration job in front of it running from the same image.
 
-![Paper snake flow of the deploy. A green commit on main runs CI (ruff, pytest, biome, tsc, build), builds both images and scans them with Trivy, bumps the pinned tag in the gitops repo, then hands off to ArgoCD with prune and selfHeal. GitHub Actions runs those first four steps, and the Pi 5 cluster, k3s, runs ArgoCD, the PreSync Job and the pods. The PreSync Job runs the yoyo migrations from the app image. A failed migration stops the sync before the pods roll; a good one lets the pods roll in their namespace. Neon is reached on its direct host, never the pooler.](/shipping-deploy-pipeline.png)
+![Paper snake flow of the deploy. A green commit on main runs CI (ruff, pytest, biome, tsc, build), builds both images and scans them with Trivy, bumps the pinned tag in the gitops repo, then hands off to ArgoCD with prune and selfHeal. GitHub Actions runs those first four steps, and the Pi 5 cluster, k3s, runs ArgoCD, the PreSync Job and the pods. The PreSync Job runs the yoyo migrations from the app image. A failed migration stops the sync before the pods roll; a good one lets the pods roll in their namespace. Neon is reached on its direct host, never the pooler.](/shipping-deploy-pipeline.webp)
 
 The pipeline started log-only, with every number on the dashboard derived from the logs at query time. The app emits structured JSON through structlog with a `ProcessorFormatter` bridge, so my events and stdlib records, uvicorn tracebacks included, come out as one shape. Identity comes from `scope["state"]`, because the rate limiter's `BaseHTTPMiddleware` blocks contextvars from travelling back up the stack.
 
@@ -53,13 +53,13 @@ sum(count_over_time({app="$app"} | json | event=~"llm[a-z._]*(unavailable|failed
 
 OTLP metrics and traces shipped after this. The dashboard reads request duration, pool wait and query time from Prometheus, and a trace id in every log line joins the two.
 
-![Paper log pipeline. The browser error beacon hits FastAPI, which writes one JSON line to stdout. Alloy tails pod logs through the Kubernetes API and ships them to Grafana Cloud Loki with 14 days of retention, which feeds the dashboard and the four rules in the `maxterview` folder, all with `noDataState: OK`, and the rules route to Slack. A bootstrap script on the side recreates the folder, rule group and dashboard and ends with a live query. Three traps: a namespaced Role needs `own_namespace`, a ConfigMap edit restarts nothing without the config hash, and a `Succeeded` pod reopens its stream twice a second.](/shipping-log-pipeline.png)
+![Paper log pipeline. The browser error beacon hits FastAPI, which writes one JSON line to stdout. Alloy tails pod logs through the Kubernetes API and ships them to Grafana Cloud Loki with 14 days of retention, which feeds the dashboard and the four rules in the `maxterview` folder, all with `noDataState: OK`, and the rules route to Slack. A bootstrap script on the side recreates the folder, rule group and dashboard and ends with a live query. Three traps: a namespaced Role needs `own_namespace`, a ConfigMap edit restarts nothing without the config hash, and a `Succeeded` pod reopens its stream twice a second.](/shipping-log-pipeline.webp)
 
 ## The Payment Rail
 
 I started on Stripe, which is not available to a Philippine individual the way I needed and carried fees I did not want to absorb. I looked at Xendit, then moved the provider seam to PayMongo. Alot of back and forth plus research when to this and ultimately I landed on PayMongo.
 
-![Paper path through the payment rail: Stripe screened out for a Philippine individual and its fees, Xendit researched and passed over, PayMongo verified and live. Three gates: Subscriptions support-enabled, Card Vaulting support-enabled, and plan creation returning 403. Live methods: `paymaya` and `card` refused without a registered business type, InstaPay QR and e-wallet shipped.](/shipping-rail-path.png)
+![Paper path through the payment rail: Stripe screened out for a Philippine individual and its fees, Xendit researched and passed over, PayMongo verified and live. Three gates: Subscriptions support-enabled, Card Vaulting support-enabled, and plan creation returning 403. Live methods: `paymaya` and `card` refused without a registered business type, InstaPay QR and e-wallet shipped.](/shipping-rail-path.webp)
 
 The app asks only QR rails because other payment method can only go live with a registered business type. So the rail I shipped renders an InstaPay QR then after that I scanned it with GCash, and 99 pesos moved. The signed webhook landed, the `subscriptions` row wrote, and the app flipped to paid and it confirmed that it worked.
 
@@ -82,7 +82,7 @@ Sentry went in the same session I wired it. Without sourcemaps the stack traces 
 
 The browser speech engines went because a generic voice is worse than no voice when the interviewer is the product.
 
-![Paper comparison of the three deletions. Staging was a second environment that cost about 30 secrets, went because there were no users and no team, and left ADR 0003 behind as the rebuild path. Sentry was the error feed that cost 146 kB gz on every signed-in load, went because there were no sourcemaps, and the error boundary beacon remains. Browser speech was the fallback voice, cost a generic voice, went because a generic voice is worse than no voice when the interviewer is the product, and Whisper and Aura remain.](/shipping-deleted.png)
+![Paper comparison of the three deletions. Staging was a second environment that cost about 30 secrets, went because there were no users and no team, and left ADR 0003 behind as the rebuild path. Sentry was the error feed that cost 146 kB gz on every signed-in load, went because there were no sourcemaps, and the error boundary beacon remains. Browser speech was the fallback voice, cost a generic voice, went because a generic voice is worse than no voice when the interviewer is the product, and Whisper and Aura remain.](/shipping-deleted.webp)
 
 ## The Interview Loop
 
@@ -90,7 +90,7 @@ One run is the whole loop. A candidate creates it, the interviewer's opener stre
 
 Voice is not a second pipeline. A typed answer and a spoken one go through the same SSE chat route, which is the point. Speech-to-text is whisper-large-v3-turbo, and its transcript lands in the answer box. The other direction is Aura-1, one line at a time, with a sentence chunker at 140 then 320 characters and a playback queue that fetches the next line while the current one plays. Both directions pass one gate at `GET /api/voice` and draw from a shared 10,000 neuron daily budget.
 
-![Paper voice path. The mic records one take with a 180 second cap and live meter; POST /api/voice/stt sends it to whisper-large-v3-turbo; the transcript lands in the answer box and goes through the same SSE chat route as typed text. A sentence chunker splits at 140 then 320 characters, POST /api/voice/tts asks Aura-1 for one request per line, and the playback queue fetches the next line while the current one plays; the caption reveals up to the spoken line. Two constraints: the voice gate at GET /api/voice controls both, and a shared 10,000 neuron daily budget caps Whisper and Aura.](/shipping-voice-path.png)
+![Paper voice path. The mic records one take with a 180 second cap and live meter; POST /api/voice/stt sends it to whisper-large-v3-turbo; the transcript lands in the answer box and goes through the same SSE chat route as typed text. A sentence chunker splits at 140 then 320 characters, POST /api/voice/tts asks Aura-1 for one request per line, and the playback queue fetches the next line while the current one plays; the caption reveals up to the spoken line. Two constraints: the voice gate at GET /api/voice controls both, and a shared 10,000 neuron daily budget caps Whisper and Aura.](/shipping-voice-path.webp)
 
 ---
 

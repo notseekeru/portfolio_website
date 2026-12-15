@@ -15,7 +15,7 @@ I moved a real app to AWS serverless because I wanted to learn it, not because t
 
 Earlier this year I built a 3-tier stack. An ALB in front of an ASG, a private RDS, S3 behind CloudFront, and a certificate I validated through a CNAME by hand. It ran, and the plan was clean every time I destroyed and re-applied it.
 
-![The August three-tier stack: a browser resolves Cloudflare DNS to an ALB with an HTTPS listener and an ACM certificate, forwards to an ASG of one to three t4g.micro nginx instances, then to a private RDS PostgreSQL instance. A separate static path goes from the browser to CloudFront to a private S3 bucket through origin access control.](/aws-three-tier-legacy.png)
+![The August three-tier stack: a browser resolves Cloudflare DNS to an ALB with an HTTPS listener and an ACM certificate, forwards to an ASG of one to three t4g.micro nginx instances, then to a private RDS PostgreSQL instance. A separate static path goes from the browser to CloudFront to a private S3 bucket through origin access control.](/aws-three-tier-legacy.webp)
 
 The problem was not that it failed. It was that two app instances behind an ALB, plus a CDN, plus a certificate, is a lot of infrastructure to keep alive for one app. It was a rehearsal, not a system I would run, so I stopped treating it like one. so I ditched it, didn't really feel proud of it mostly since it was hand-crafted with AI prose during the process held control most of it.
 
@@ -27,7 +27,7 @@ Two things. How AWS managed pieces behave when they are the actual product inste
 
 ## How It Is Wired
 
-![Paper-coloured architecture diagram. A browser reaches Cloudflare, which tunnels to one t4g.micro edge instance running cloudflared, nginx and NAT. The edge serves a static build synced from S3, runs no app containers, and proxies /api to the API Lambda's Function URL. Inside the VPC, the API writes to a private RDS PostgreSQL instance and enqueues work on an SQS review queue; a worker Lambda consumes the queue and writes to RDS, retrying three times before the dead letter queue. A migrate Lambda runs schema changes on apply. Outside the VPC, EventBridge fires a probe Lambda every five minutes against /api/healthz. CloudWatch alarms on Lambda errors, DLQ depth and EC2 status notify an SNS topic, which emails you; AWS Budgets notifies the same topic. Terraform holds the whole stack; SSM Parameter Store and ECR sit below the VPC for cold-start config and images; and a footer lists what the design leaves out, with icons for an ALB, a NAT gateway, CloudFront, ACM and warm standby.](/aws-serverless-flow.png)
+![Paper-coloured architecture diagram. A browser reaches Cloudflare, which tunnels to one t4g.micro edge instance running cloudflared, nginx and NAT. The edge serves a static build synced from S3, runs no app containers, and proxies /api to the API Lambda's Function URL. Inside the VPC, the API writes to a private RDS PostgreSQL instance and enqueues work on an SQS review queue; a worker Lambda consumes the queue and writes to RDS, retrying three times before the dead letter queue. A migrate Lambda runs schema changes on apply. Outside the VPC, EventBridge fires a probe Lambda every five minutes against /api/healthz. CloudWatch alarms on Lambda errors, DLQ depth and EC2 status notify an SNS topic, which emails you; AWS Budgets notifies the same topic. Terraform holds the whole stack; SSM Parameter Store and ECR sit below the VPC for cold-start config and images; and a footer lists what the design leaves out, with icons for an ALB, a NAT gateway, CloudFront, ACM and warm standby.](/aws-serverless-flow.webp)
 
 The box takes traffic in and lets the private subnets reach the internet. Cloudflare's tunnel ends there, nginx answers, and the API Lambda is reached through its Function URL.
 
@@ -53,7 +53,7 @@ The NAT gateway is worse. Same region, $0.059 an hour, about $43 a month, plus $
 
 So the comparison stopped being close. One t4g.micro is $0.0106 an hour, about $7.74 a month, and it holds the tunnel, answers nginx and routes the private subnets, which is three jobs for less than the NAT charges to do one.
 
-![Paper cost comparison. An ALB at $18.40 a month and a NAT gateway at $43.07 a month total $61.47 for both jobs, against one t4g.micro edge instance at $7.74 a month that runs cloudflared, nginx and the NAT. Two bars scaled to the monthly cost put the edge at a small fraction of the pair.](/aws-cost-comparison.png)
+![Paper cost comparison. An ALB at $18.40 a month and a NAT gateway at $43.07 a month total $61.47 for both jobs, against one t4g.micro edge instance at $7.74 a month that runs cloudflared, nginx and the NAT. Two bars scaled to the monthly cost put the edge at a small fraction of the pair.](/aws-cost-comparison.webp)
 
 No NAT gateway, no ALB, no CloudFront, no ACM, so the fixed cost is one EC2 instance and the Lambdas bill for what they use.
 
@@ -75,7 +75,7 @@ Multi-region is the same argument one level up. A second region is a second copy
 
 And besides, if I wanted I could just turn on some few buttons to turn on multi-az and failovers and boom, I can now write to my resume that seemingly "Architected Multi-az failover full stack application system" like that is something you don't even manage because you're on aws.
 
-![Paper map of the single-AZ stack: Cloudflare tunnels to one t4g.micro edge in us-east-1a running cloudflared, nginx and NAT, and ingress and egress land on that same box. RDS Postgres with multi_az = false sits in the same AZ, and a spare private subnet in us-east-1b shares the one route table whose default route points at the edge. On the side, the failover bill: multi-AZ RDS, a second edge and a load balancer to steer, against Terraform re-applied from snapshots, recovery time over uptime.](/aws-single-az.png)
+![Paper map of the single-AZ stack: Cloudflare tunnels to one t4g.micro edge in us-east-1a running cloudflared, nginx and NAT, and ingress and egress land on that same box. RDS Postgres with multi_az = false sits in the same AZ, and a spare private subnet in us-east-1b shares the one route table whose default route points at the edge. On the side, the failover bill: multi-AZ RDS, a second edge and a load balancer to steer, against Terraform re-applied from snapshots, recovery time over uptime.](/aws-single-az.webp)
 
 # Conclusion
 

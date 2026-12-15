@@ -1,17 +1,17 @@
 # Blog diagrams
 
-The figures used across the blog posts. Each is a fixed-coordinate HTML page that renders to a PNG in `frontend/public/`.
+The figures used across the blog posts. Each is a fixed-coordinate HTML page that renders to a WebP in `frontend/public/`.
 
 ## Render
 
 ```sh
-nix shell nixpkgs#chromium
+nix shell nixpkgs#chromium nixpkgs#libwebp
 ./render.sh
 ```
 
-`CHROME=/path/to/chrome` overrides detection. The script renders each page at 2x and overwrites the PNG the post references, so commit the PNG after a source change. Chromium needs network for the webfonts on a cold font cache; without it the fallback font changes line breaks. A re-render can shift antialiasing by a hair even when the source did not change; check before committing a stray PNG diff.
+`CHROME=/path/to/chrome` and `CWEBP=/path/to/cwebp` override detection. The script renders each page at 2x and overwrites the WebP the post references, so commit the WebP after a source change. Chromium needs network for the webfonts on a cold font cache; without it the fallback font changes line breaks. A re-render can shift antialiasing by a hair even when the source did not change; check before committing a stray WebP diff.
 
-The post uses the output as `![alt](/name.png)` in place of its Mermaid block; the alt describes the flow, not the file. Add the page to `render.sh`; that file owns the page-to-PNG map and the canvas size.
+The post uses the output as `![alt](/name.webp)` in place of its Mermaid block; the alt describes the flow, not the file. Add the page to `render.sh`; that file owns the page-to-WebP map and the canvas size.
 
 ## Figure types
 
@@ -88,6 +88,6 @@ Labels and values follow the stack each post describes. Do not add a service tha
 
 ## Before committing
 
-- Look at the whole PNG at post width: new cards carry their icons, and no note or footer shares a card's rows.
+- Look at the whole WebP at post width: new cards carry their icons, and no note or footer shares a card's rows.
 - Size check: the canvas, the SVG viewBox and the render size agree, with no scaled wrapper.
-- Diff check: only the pages and PNGs you meant. A PNG change with no source change is antialiasing.
+- Diff check: only the pages and WebPs you meant. A WebP change with no source change is antialiasing.

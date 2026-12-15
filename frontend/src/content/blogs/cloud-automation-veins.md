@@ -90,7 +90,7 @@ No more manually running `npm audit` and chasing outdated transitive deps. No mo
 
 ## The Final State
 
-![Paper stack diagram in three zones. Terraform: make apply calls the DigitalOcean API, which creates the Kubernetes cluster; the cluster connects to managed PostgreSQL, and Helm installs ArgoCD and Ingress NGINX. GitOps: the static site and diagram app repos with SHA tags and Dependabot feed the GitOps repo, ArgoCD syncs it to the cluster state, and the cluster state reports back for self-heal. Edge: Cloudflare DNS and SSL to the tunnel to Ingress NGINX to Kubernetes Services to app replicas.](/cloud-automation-stack.png)
+![Paper stack diagram in three zones. Terraform: make apply calls the DigitalOcean API, which creates the Kubernetes cluster; the cluster connects to managed PostgreSQL, and Helm installs ArgoCD and Ingress NGINX. GitOps: the static site and diagram app repos with SHA tags and Dependabot feed the GitOps repo, ArgoCD syncs it to the cluster state, and the cluster state reports back for self-heal. Edge: Cloudflare DNS and SSL to the tunnel to Ingress NGINX to Kubernetes Services to app replicas.](/cloud-automation-stack.webp)
 
 One `make apply` provisions the cluster, installs ArgoCD and Ingress NGINX via Helm, points ArgoCD at the GitOps repo, and the cluster reconciles. I've run `make destroy` more times than I can count. Every rebuild comes out identical.
 

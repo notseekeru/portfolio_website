@@ -56,6 +56,6 @@ And beside, if I wanted I could just flip some few buttons, turn on multi AZ and
 
 But kidding aside I'm very happy on how this turned out.
 
-Image (whole stack): https://portfolio.seekeru.tech/aws-serverless-flow.png
-Image (cost comparison): https://portfolio.seekeru.tech/aws-cost-comparison.png
-Image (August 3-tier): https://portfolio.seekeru.tech/aws-three-tier-legacy.png
+Image (whole stack): https://portfolio.seekeru.tech/aws-serverless-flow.webp
+Image (cost comparison): https://portfolio.seekeru.tech/aws-cost-comparison.webp
+Image (August 3-tier): https://portfolio.seekeru.tech/aws-three-tier-legacy.webp

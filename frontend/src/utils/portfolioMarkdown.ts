@@ -62,7 +62,7 @@ export function buildPortfolioMarkdown(): string {
 
     const sectionIf = (titleRow: string, content: string) => (content.trim() ? `\n\n# ${titleRow}\n\n${content.trim()}\n` : "");
 
-    const architecture = ["One map covering the Pi 5 homelab and the AWS stack.", "", "![Infrastructure map](/infra-stack.png)"].join("\n");
+    const architecture = ["One map covering the Pi 5 homelab and the AWS stack.", "", "![Infrastructure map](/infra-stack.webp)"].join("\n");
 
     const sections = [note, intro, sectionIf("Education", edu), sectionIf("Projects", projectsSection(projects)), sectionIf("Architecture", architecture), sectionIf("Latest Blog Posts", latestBlogsSection(LATEST_BLOG_CAP))];
 

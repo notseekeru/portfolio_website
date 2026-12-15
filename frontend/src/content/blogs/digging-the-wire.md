@@ -26,7 +26,7 @@ My one hard rule: **standard library only**. No routing framework, no middleware
 
 The architecture was simple. A client opens a TCP connection to the Layer 4 balancer on `:9000`, which round-robins it to one of two backend HTTP engines on `:8080` and `:8081`, then just relays bytes both ways. Protocol-agnostic by design — it balances raw TCP streams, not HTTP requests, because it has no business knowing what HTTP is.
 
-![Paper architecture of the proxy. curl or a browser opens TCP to the Layer 4 proxy on :9000, which accepts, round-robins with counter % 2, and relays bytes with io.Copy to one of two hand-rolled HTTP/1.1 engines on :8080 and :8081. Each engine runs a per-connection goroutine with a 5 second deadline and keep-alive loop, buffers the request line, headers and query with bufio, then writes the response.](/digging-the-wire.png)
+![Paper architecture of the proxy. curl or a browser opens TCP to the Layer 4 proxy on :9000, which accepts, round-robins with counter % 2, and relays bytes with io.Copy to one of two hand-rolled HTTP/1.1 engines on :8080 and :8081. Each engine runs a per-connection goroutine with a 5 second deadline and keep-alive loop, buffers the request line, headers and query with bufio, then writes the response.](/digging-the-wire.webp)
 
 That diagram is the whole project in one picture — every box something I'd wire together by hand. For the first time a load balancer wasn't a mystery box on a slide; it was a shape I could see.
 

@@ -3,7 +3,7 @@
 import * as m from "motion/react-m";
 import { fade, maskRise, slideIn, stagger, revealViewport } from "../utils/reveal";
 
-const SOURCE = "/infra-stack.png?v=6";
+const SOURCE = "/infra-stack.webp?v=6";
 
 const ALT =
     "Infrastructure map. Homelab: a Cloudflare tunnel reaches cloudflared and ingress-nginx on a Raspberry Pi 5 running k3s, where ArgoCD syncs the portfolio and maxterview pods. Maxterview uses Neon, Clerk and NVIDIA NIM, and Grafana Alloy ships logs to Grafana Cloud, which alerts Slack. AWS: a second Cloudflare tunnel reaches one EC2 edge box serving the S3 build and proxying /api to a Lambda API, which writes to private RDS and queues work on SQS for a worker Lambda; the queue dead-letters after three failures, CloudWatch and Budgets alert SNS, and GitHub Actions deploys through an OIDC role to ECR and S3.";
