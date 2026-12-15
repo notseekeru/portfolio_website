@@ -1,7 +1,7 @@
 "use client";
 
 import * as m from "motion/react-m";
-import { fade, rise, slideIn, stagger, revealViewport } from "../utils/reveal";
+import { fade, maskRise, slideIn, stagger, revealViewport } from "../utils/reveal";
 
 const SOURCE = "/infra-stack.png?v=6";
 
@@ -15,7 +15,7 @@ export default function InfrastructureDiagram() {
                 <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                     ARCHITECTURE
                 </m.span>
-                <m.h1 variants={rise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
+                <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
                     Infrastructure
                 </m.h1>
                 <m.p variants={fade} className="text-muted max-w-lg">

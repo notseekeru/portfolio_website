@@ -2,7 +2,7 @@
 
 import personalData from "../data/personalData";
 import * as m from "motion/react-m";
-import { fade, pop, rise, slideIn, stagger, revealViewport } from "../utils/reveal";
+import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";
 import { MailIcon, GitHubIcon, LinkedInIcon, FacebookIcon, InstagramIcon } from "./icons/Icons";
 
 interface SocialLink {
@@ -53,7 +53,7 @@ export default function Contact() {
                     <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                         03 / CONTACT
                     </m.span>
-                    <m.h1 variants={rise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-6">
+                    <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-6">
                         Get in touch
                     </m.h1>
                     <m.p variants={fade} className="text-muted text-sm mb-10 max-w-lg">

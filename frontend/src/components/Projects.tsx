@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import personalData from "../data/personalData";
-import { fade, pop, rise, slideIn, stagger, revealViewport } from "../utils/reveal";
+import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";
 import { GitHubIcon } from "./icons/Icons";
 import LazyVideo from "./LazyVideo";
 import type { BlogMeta } from "../utils/blogLoader";
@@ -43,7 +43,7 @@ export default function Projects({ posts }: { posts: BlogMeta[] }) {
                     <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                         01 / WORK
                     </m.span>
-                    <m.h1 variants={rise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
+                    <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
                         Projects
                     </m.h1>
                     <m.p variants={fade} className="text-muted max-w-lg">

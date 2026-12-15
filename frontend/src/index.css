@@ -42,9 +42,52 @@
     }
 }
 
+@keyframes enterRise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+@keyframes enterSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-28px);
+    }
+}
+
+@keyframes enterFade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes enterPhoto {
+    from {
+        opacity: 0;
+        transform: translateX(36px);
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .dot-field {
         animation: dotDrift 120s linear infinite;
+    }
+
+    .enter-rise {
+        animation: enterRise 0.45s ease-out both;
+    }
+
+    .enter-slide {
+        animation: enterSlide 0.45s ease-out both;
+    }
+
+    .enter-fade {
+        animation: enterFade 0.6s ease-out both;
+    }
+
+    .enter-photo {
+        animation: enterPhoto 0.5s ease-out 0.3s both;
     }
 }
 
