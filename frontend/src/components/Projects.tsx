@@ -8,6 +8,7 @@ import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import { fade, pop, rise, slideIn, stagger, revealViewport } from "../utils/reveal";
 import { GitHubIcon } from "./icons/Icons";
+import LazyVideo from "./LazyVideo";
 import type { BlogMeta } from "../utils/blogLoader";
 import type { ProjectItem } from "../data/personalData";
 
@@ -115,7 +116,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
                                 <ChevronRight size={12} />
                             </span>
                             {project.video ? (
-                                <video src={project.video} autoPlay muted loop playsInline className="h-full w-full object-contain" />
+                                <LazyVideo src={project.video} className="h-full w-full object-contain" />
                             ) : project.image ? (
                                 <img src={project.image} alt={project.title} className="h-full w-full object-contain" />
                             ) : (
