@@ -121,6 +121,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
                                 <ChevronRight size={12} />
                             </span>
                             {project.video ? (
+                                // AI HERE: the wall keys videos on project titles; a duplicate title would collide, switch to a stable id then.
                                 <LazyVideo id={project.title} src={project.video} className="h-full w-full object-contain" />
                             ) : project.image ? (
                                 <img src={project.image} alt={project.title} className="h-full w-full object-contain" />

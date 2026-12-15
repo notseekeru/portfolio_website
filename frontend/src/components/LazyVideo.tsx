@@ -56,7 +56,12 @@ export function VideoWall({ locked, children }: { locked: boolean; children: Rea
                 const j = Math.floor(Math.random() * (i + 1));
                 [ids[i], ids[j]] = [ids[j], ids[i]];
             }
-            setPicked(new Set(ids.slice(0, MAX_PLAYING)));
+            const next = new Set(ids.slice(0, MAX_PLAYING));
+            console.assert(
+                [...next].every((id) => visibleRef.current.has(id)),
+                "video wall picked an offscreen video",
+            );
+            setPicked(next);
         };
         pick();
         const timer = setInterval(pick, ROTATE_MS);
