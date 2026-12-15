@@ -218,6 +218,7 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
                 exit={{ opacity: 0, y: 16 }}
                 transition={{ duration: 0.28, ease: "easeOut" }}
                 className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-border bg-surface rounded-2xl shadow-2xl"
+                data-lenis-prevent
                 role="dialog"
                 aria-modal="true"
                 aria-label={project.title}

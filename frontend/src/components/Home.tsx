@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import type { BlogMeta } from "../utils/blogLoader";
+import { scrollToTarget } from "../utils/lenis";
 import Hero from "./Hero";
 import Blog from "./Blog";
 import Projects from "./Projects";
@@ -15,10 +16,10 @@ export default function Home({ posts, doc }: { posts: BlogMeta[]; doc: string })
             if (hash) {
                 requestAnimationFrame(() => {
                     const el = document.getElementById(hash.substring(1));
-                    if (el) el.scrollIntoView();
+                    if (el) scrollToTarget(el);
                 });
             } else {
-                window.scrollTo({ top: 0 });
+                scrollToTarget(0);
             }
         };
         scrollToHash();

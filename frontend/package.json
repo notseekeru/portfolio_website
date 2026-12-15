@@ -12,6 +12,7 @@
     },
     "dependencies": {
         "@types/unist": "3.0.3",
+        "lenis": "1.3.30",
         "mermaid": "12.2.0",
         "motion": "14.1.0",
         "next": "16.5.1",

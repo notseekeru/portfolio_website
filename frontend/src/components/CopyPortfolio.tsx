@@ -82,7 +82,9 @@ export default function CopyPortfolio({ doc }: { doc: string }) {
                     <div className="px-3 py-2 border-b border-border bg-ink/60">
                         <p className="font-mono text-[11px] uppercase tracking-widest text-muted">Copy portfolio to AI</p>
                     </div>
-                    <pre className="max-h-56 overflow-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-bone whitespace-pre-wrap break-words">{previewBody}</pre>
+                    <pre className="max-h-56 overflow-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-bone whitespace-pre-wrap break-words" data-lenis-prevent>
+                        {previewBody}
+                    </pre>
                     <div className="px-3 py-2 border-t border-border">
                         <p className="text-[11px] text-muted leading-relaxed">One click stacks profile → projects → infra diagram → latest 4 blogs, framed for an AI review.</p>
                     </div>

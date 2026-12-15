@@ -6,6 +6,7 @@ import * as m from "motion/react-m";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { slideIn, stagger } from "../utils/reveal";
+import { scrollToTarget } from "../utils/lenis";
 
 import personalData from "../data/personalData";
 import CopyPortfolio from "./CopyPortfolio";
@@ -71,7 +72,7 @@ export default function Navbar({ doc }: { doc: string }) {
                     href="/"
                     onClick={() => {
                         if (pathname === "/") {
-                            window.scrollTo({ top: 0 });
+                            scrollToTarget(0);
                         }
                     }}
                     className="font-serif text-lg font-medium text-bone"
