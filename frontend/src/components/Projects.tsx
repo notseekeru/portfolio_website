@@ -8,7 +8,7 @@ import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";
 import { GitHubIcon } from "./icons/Icons";
-import LazyVideo from "./LazyVideo";
+import LazyVideo, { VideoWall, useVideoWall } from "./LazyVideo";
 import type { BlogMeta } from "../utils/blogLoader";
 import type { ProjectItem } from "../data/personalData";
 
@@ -37,29 +37,31 @@ export default function Projects({ posts }: { posts: BlogMeta[] }) {
     const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
     return (
-        <div id="projects" className="py-16 sm:py-20 lg:py-24">
-            <div className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12">
-                <m.div variants={stagger(0.07)} initial="hidden" whileInView="show" viewport={revealViewport} className="mb-16">
-                    <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
-                        01 / WORK
-                    </m.span>
-                    <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
-                        Projects
-                    </m.h1>
-                    <m.p variants={fade} className="text-muted max-w-lg">
-                        Things I've built, broken, and learned from.
-                    </m.p>
-                </m.div>
+        <VideoWall locked={activeProject !== null}>
+            <div id="projects" className="py-16 sm:py-20 lg:py-24">
+                <div className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12">
+                    <m.div variants={stagger(0.07)} initial="hidden" whileInView="show" viewport={revealViewport} className="mb-16">
+                        <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
+                            01 / WORK
+                        </m.span>
+                        <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
+                            Projects
+                        </m.h1>
+                        <m.p variants={fade} className="text-muted max-w-lg">
+                            Things I've built, broken, and learned from.
+                        </m.p>
+                    </m.div>
 
-                <m.div variants={stagger(0.06)} initial="hidden" whileInView="show" viewport={revealViewport} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {personalData.projects.map((project) => (
-                        <ProjectCard key={project.title} project={project} onOpen={() => setActiveProject(project)} />
-                    ))}
-                </m.div>
+                    <m.div variants={stagger(0.06)} initial="hidden" whileInView="show" viewport={revealViewport} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {personalData.projects.map((project) => (
+                            <ProjectCard key={project.title} project={project} onOpen={() => setActiveProject(project)} />
+                        ))}
+                    </m.div>
+                </div>
+
+                <AnimatePresence>{activeProject && <ProjectModal project={activeProject} posts={posts} onClose={() => setActiveProject(null)} />}</AnimatePresence>
             </div>
-
-            <AnimatePresence>{activeProject && <ProjectModal project={activeProject} posts={posts} onClose={() => setActiveProject(null)} />}</AnimatePresence>
-        </div>
+        </VideoWall>
     );
 }
 
@@ -69,6 +71,7 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, onOpen }: ProjectCardProps) {
+    const { setHovered } = useVideoWall();
     const address = displayAddress(project);
     const actions: { href?: string; label: string }[] = [];
     if (project.link) actions.push({ href: project.link, label: "Live site" });
@@ -81,6 +84,8 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
         <m.article
             variants={pop}
             whileHover={{ y: -4 }}
+            onMouseEnter={() => project.video && setHovered(project.title)}
+            onMouseLeave={() => project.video && setHovered(null)}
             className="cursor-pointer min-w-0 w-full"
             onClick={onOpen}
             onKeyDown={(e) => {
@@ -116,7 +121,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
                                 <ChevronRight size={12} />
                             </span>
                             {project.video ? (
-                                <LazyVideo src={project.video} className="h-full w-full object-contain" />
+                                <LazyVideo id={project.title} src={project.video} className="h-full w-full object-contain" />
                             ) : project.image ? (
                                 <img src={project.image} alt={project.title} className="h-full w-full object-contain" />
                             ) : (
