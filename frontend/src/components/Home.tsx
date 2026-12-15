@@ -15,10 +15,10 @@ export default function Home({ posts, doc }: { posts: BlogMeta[]; doc: string })
             if (hash) {
                 requestAnimationFrame(() => {
                     const el = document.getElementById(hash.substring(1));
-                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                    if (el) el.scrollIntoView();
                 });
             } else {
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                window.scrollTo({ top: 0 });
             }
         };
         scrollToHash();

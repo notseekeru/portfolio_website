@@ -25,6 +25,7 @@ export default function Navbar({ doc }: { doc: string }) {
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);
+        handleScroll();
         window.addEventListener("scroll", handleScroll);
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
@@ -70,7 +71,7 @@ export default function Navbar({ doc }: { doc: string }) {
                     href="/"
                     onClick={() => {
                         if (pathname === "/") {
-                            window.scrollTo({ top: 0, behavior: "smooth" });
+                            window.scrollTo({ top: 0 });
                         }
                     }}
                     className="font-serif text-lg font-medium text-bone"
