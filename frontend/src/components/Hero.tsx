@@ -5,7 +5,7 @@ import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import CopyPortfolio from "./CopyPortfolio";
 import GitHubActivity from "./GitHubActivity";
-import { fade, maskRise, slideIn, stagger, rise } from "../utils/reveal";
+import { fade, slideIn, stagger, rise } from "../utils/reveal";
 import { GitHubIcon, LinkedInIcon, MailIcon } from "./icons/Icons";
 
 export default function Hero({ doc }: { doc: string }) {
@@ -16,7 +16,7 @@ export default function Hero({ doc }: { doc: string }) {
                     <m.span variants={slideIn} className="inline-block bg-ink/40 border border-border text-muted font-mono text-xs tracking-widest px-3 py-1 mb-8">
                         {personalData.location}
                     </m.span>
-                    <m.h1 variants={maskRise} className="font-display text-5xl lg:text-7xl leading-tight text-bone">
+                    <m.h1 variants={rise} className="font-display text-5xl lg:text-7xl leading-tight text-bone">
                         Hi, I'm
                         <br />
                         <span className="text-accent">{personalData.name}</span>

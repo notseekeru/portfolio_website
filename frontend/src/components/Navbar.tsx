@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type MouseEvent } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import Link from "next/link";
@@ -23,6 +23,15 @@ export default function Navbar({ doc }: { doc: string }) {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const pathname = usePathname();
+
+    const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
+        if (pathname !== "/") return;
+        const el = document.getElementById(path.replace("/#", ""));
+        if (!el) return;
+        event.preventDefault();
+        if (window.location.pathname + window.location.hash !== path) window.history.pushState(null, "", path);
+        scrollToTarget(el);
+    };
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -70,10 +79,10 @@ export default function Navbar({ doc }: { doc: string }) {
             <nav className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
                 <Link
                     href="/"
-                    onClick={() => {
-                        if (pathname === "/") {
-                            scrollToTarget(0);
-                        }
+                    onClick={(event) => {
+                        if (pathname !== "/") return;
+                        event.preventDefault();
+                        scrollToTarget(0);
                     }}
                     className="font-serif text-lg font-medium text-bone"
                 >
@@ -83,7 +92,7 @@ export default function Navbar({ doc }: { doc: string }) {
                 <ul className="hidden md:flex items-center gap-8">
                     {navLinks.map((link) => (
                         <li key={link.path}>
-                            <Link href={link.path} className="group relative text-sm text-muted hover:text-accent transition-colors duration-200">
+                            <Link href={link.path} onClick={(event) => handleNavClick(event, link.path)} className="group relative text-sm text-muted hover:text-accent transition-colors duration-200">
                                 {link.label}
                                 <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
                             </Link>
@@ -110,7 +119,14 @@ export default function Navbar({ doc }: { doc: string }) {
                         <m.ul variants={stagger(0.06)} initial="hidden" animate="show" className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12 py-4 flex flex-col gap-4">
                             {navLinks.map((link) => (
                                 <m.li key={link.path} variants={slideIn}>
-                                    <Link href={link.path} onClick={() => setMenuOpen(false)} className="block text-sm text-muted hover:text-accent transition-colors">
+                                    <Link
+                                        href={link.path}
+                                        onClick={(event) => {
+                                            handleNavClick(event, link.path);
+                                            setMenuOpen(false);
+                                        }}
+                                        className="block text-sm text-muted hover:text-accent transition-colors"
+                                    >
                                         {link.label}
                                     </Link>
                                 </m.li>

@@ -30,9 +30,4 @@ export const wave: Variants = {
     show: { opacity: 1, y: [0, -8, 0], transition: { duration: 0.55, times: [0, 0.35, 1], ease: "easeOut" } },
 };
 
-export const maskRise: Variants = {
-    hidden: { opacity: 0, y: 12, clipPath: "inset(0% 0% 100% 0%)" },
-    show: { opacity: 1, y: 0, clipPath: "inset(0% 0% -5% 0%)", transition: { duration: 0.6, ease: "easeOut" } },
-};
-
 export const revealViewport = { once: true, margin: "-40px 0px" } as const;

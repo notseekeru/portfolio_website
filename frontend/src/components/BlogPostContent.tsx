@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import * as m from "motion/react-m";
 import type { BlogMeta } from "../utils/blogLoader";
-import { fade, maskRise, stagger } from "../utils/reveal";
+import { fade, rise, stagger } from "../utils/reveal";
 import { ArrowLeftIcon } from "./icons/Icons";
 import MermaidRenderer from "./MermaidRenderer";
 import SyntaxHighlighter from "./SyntaxHighlighter";
@@ -41,7 +41,7 @@ export default function BlogPostContent({ post, html }: { post: BlogMeta; html: 
                             {formattedDate}
                         </m.span>
                     )}
-                    <m.h1 variants={maskRise} className="font-display text-3xl lg:text-5xl text-bone mt-2 mb-6 leading-tight">
+                    <m.h1 variants={rise} className="font-display text-3xl lg:text-5xl text-bone mt-2 mb-6 leading-tight">
                         {post.title}
                     </m.h1>
 

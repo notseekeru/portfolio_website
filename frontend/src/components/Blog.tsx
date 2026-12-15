@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import type { BlogMeta } from "../utils/blogLoader";
-import { fade, maskRise, slideIn, stagger, revealViewport } from "../utils/reveal";
+import { fade, rise, slideIn, stagger, revealViewport } from "../utils/reveal";
 
 const POSTS_PER_PAGE = 6;
 
@@ -23,7 +23,7 @@ export default function Blog({ posts }: { posts: BlogMeta[] }) {
                     <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                         02 / WRITING
                     </m.span>
-                    <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
+                    <m.h1 variants={rise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
                         Blog
                     </m.h1>
                     <m.p variants={fade} className="text-muted max-w-lg">
