@@ -14,7 +14,6 @@ const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"],
 const description = "Stephen — Developer Portfolio";
 
 export const viewport: Viewport = {
-    themeColor: "#0c0a08",
     colorScheme: "dark",
 };
 
