@@ -53,9 +53,9 @@ export default function Contact() {
                     <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                         03 / CONTACT
                     </m.span>
-                    <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-6">
-                        Get in touch
-                    </m.h1>
+                    <m.h2 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-6">
+                        Get in Touch
+                    </m.h2>
                     <m.p variants={fade} className="text-muted text-sm mb-10 max-w-lg">
                         Open to remote roles, internships, and collaborations.
                     </m.p>

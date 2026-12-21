@@ -16,7 +16,9 @@ export default function Footer() {
                         <span className="text-muted mx-2">·</span>
                         <span className="text-muted text-sm">{personalData.title}</span>
                     </p>
-                    <p className="text-xs text-muted mt-1">{new Date().getFullYear()} · Built with React + Next.js + Tailwind</p>
+                    <p className="text-xs text-muted mt-1">
+                        <span suppressHydrationWarning>{new Date().getFullYear()}</span> · Built with React + Next.js + Tailwind
+                    </p>
                 </m.div>
 
                 <m.nav variants={fade} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">

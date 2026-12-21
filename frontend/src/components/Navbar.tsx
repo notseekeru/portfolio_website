@@ -25,6 +25,7 @@ export default function Navbar({ doc }: { doc: string }) {
     const pathname = usePathname();
 
     const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (pathname !== "/") return;
         const el = document.getElementById(path.replace("/#", ""));
         if (!el) return;
@@ -59,7 +60,7 @@ export default function Navbar({ doc }: { doc: string }) {
                 (entries) => {
                     for (const entry of entries) {
                         if (entry.isIntersecting) {
-                            window.history.replaceState({}, "", `/#${id}`);
+                            window.history.replaceState({}, "", `${window.location.pathname}${window.location.search}#${id}`);
                         }
                     }
                 },
@@ -75,11 +76,12 @@ export default function Navbar({ doc }: { doc: string }) {
     }, []);
 
     return (
-        <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-ink/90 backdrop-blur-md border-b border-border" : "bg-transparent"}`}>
+        <header className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] transition-[background-color,border-color,backdrop-filter] duration-300 ${scrolled ? "bg-ink/90 backdrop-blur-md border-b border-border" : "bg-transparent"}`}>
             <nav className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
                 <Link
                     href="/"
                     onClick={(event) => {
+                        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                         if (pathname !== "/") return;
                         event.preventDefault();
                         scrollToTarget(0);
@@ -101,21 +103,21 @@ export default function Navbar({ doc }: { doc: string }) {
                 </ul>
                 <div className="hidden md:flex items-center gap-3">
                     <CopyPortfolio doc={doc} />
-                    <a href={`mailto:${personalData?.email}`} className="inline-flex items-center gap-2 text-xs font-mono px-4 py-2 border border-border text-muted hover:text-accent hover:border-accent transition-all duration-200">
+                    <a href={`mailto:${personalData?.email}`} className="inline-flex items-center gap-2 text-xs font-mono px-4 py-2 border border-border text-muted hover:text-accent hover:border-accent transition-colors duration-200">
                         Email
                     </a>
                 </div>
 
-                <button type="button" onClick={() => setMenuOpen(!menuOpen)} className="md:hidden flex flex-col gap-1.5 p-2" aria-label="Toggle menu">
-                    <span className={`block w-5 h-0.5 bg-muted transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
-                    <span className={`block w-5 h-0.5 bg-muted transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`} />
-                    <span className={`block w-5 h-0.5 bg-muted transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+                <button type="button" onClick={() => setMenuOpen(!menuOpen)} className="md:hidden flex flex-col gap-1.5 p-2" aria-label="Toggle menu" aria-expanded={menuOpen} aria-controls="mobile-menu">
+                    <span className={`block w-5 h-0.5 bg-muted transition-[transform,opacity] duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+                    <span className={`block w-5 h-0.5 bg-muted transition-[transform,opacity] duration-300 ${menuOpen ? "opacity-0" : ""}`} />
+                    <span className={`block w-5 h-0.5 bg-muted transition-[transform,opacity] duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
                 </button>
             </nav>
 
             <AnimatePresence initial={false}>
                 {menuOpen && (
-                    <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: "easeOut" }} className="md:hidden bg-ink/95 backdrop-blur-md border-b border-border overflow-hidden">
+                    <m.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22, ease: "easeOut" }} id="mobile-menu" className="md:hidden bg-ink/95 backdrop-blur-md border-b border-border">
                         <m.ul variants={stagger(0.06)} initial="hidden" animate="show" className="max-w-shell mx-auto px-6 sm:px-8 lg:px-12 py-4 flex flex-col gap-4">
                             {navLinks.map((link) => (
                                 <m.li key={link.path} variants={slideIn}>

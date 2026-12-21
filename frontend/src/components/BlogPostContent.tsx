@@ -10,6 +10,13 @@ import MermaidRenderer from "./MermaidRenderer";
 import SyntaxHighlighter from "./SyntaxHighlighter";
 import type { SyntheticEvent } from "react";
 
+const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+});
+
 export default function BlogPostContent({ post, html }: { post: BlogMeta; html: string }) {
     const contentRef = useRef<HTMLDivElement | null>(null);
 
@@ -17,13 +24,7 @@ export default function BlogPostContent({ post, html }: { post: BlogMeta; html: 
         window.scrollTo({ top: 0, behavior: "instant" });
     }, []);
 
-    const formattedDate = post.date
-        ? new Date(post.date).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-          })
-        : "";
+    const formattedDate = post.date ? DATE_FORMAT.format(new Date(post.date)) : "";
 
     return (
         <div className="min-h-screen pt-28 pb-24">
@@ -50,6 +51,8 @@ export default function BlogPostContent({ post, html }: { post: BlogMeta; html: 
                             <img
                                 src={post.image}
                                 alt={post.title}
+                                width={1200}
+                                height={630}
                                 className="w-full h-full object-cover"
                                 onError={(e: SyntheticEvent<HTMLImageElement>) => {
                                     const parent = e.currentTarget.parentElement;
@@ -62,7 +65,7 @@ export default function BlogPostContent({ post, html }: { post: BlogMeta; html: 
                     )}
 
                     {/* biome-ignore lint/security/noDangerouslySetInnerHtml: blog content is rendered from sanitized markdown */}
-                    <div ref={contentRef} className="blog-prose" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
+                    <div ref={contentRef} className="blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
                 </m.div>
                 <SyntaxHighlighter containerRef={contentRef} deps={[post.slug]} />
                 <MermaidRenderer containerRef={contentRef} deps={[post.slug]} />

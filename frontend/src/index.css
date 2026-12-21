@@ -125,7 +125,17 @@
     }
 
     html {
-        scroll-padding-top: 4rem;
+        color-scheme: dark;
+        scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        text-wrap: balance;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -140,6 +150,8 @@
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
     }
 
     ::-webkit-scrollbar {
@@ -291,6 +303,7 @@
     border-collapse: collapse;
     font-size: 14px;
     line-height: 1.6;
+    font-variant-numeric: tabular-nums;
 }
 
 .blog-prose table th,

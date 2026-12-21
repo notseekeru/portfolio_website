@@ -15,9 +15,9 @@ export default function InfrastructureDiagram() {
                 <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                     ARCHITECTURE
                 </m.span>
-                <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
+                <m.h2 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
                     Infrastructure
-                </m.h1>
+                </m.h2>
                 <m.p variants={fade} className="text-muted max-w-lg">
                     One map: the Pi 5 homelab on k3s and the sesume stack on AWS.
                 </m.p>

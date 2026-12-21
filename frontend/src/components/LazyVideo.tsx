@@ -115,5 +115,5 @@ export default function LazyVideo({ id, src, className }: { id: string; src: str
         el.play().catch(() => {});
     }, [frozen, playing, src]);
 
-    return <video ref={ref} muted loop playsInline preload="none" className={className} />;
+    return <video ref={ref} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} className={className} />;
 }

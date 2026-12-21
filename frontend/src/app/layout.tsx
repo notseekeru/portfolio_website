@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "../index.css";
@@ -12,6 +12,11 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-newsreader" });
 
 const description = "Stephen — Developer Portfolio";
+
+export const viewport: Viewport = {
+    themeColor: "#0c0a08",
+    colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -36,6 +41,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
     return (
         <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${jetbrains.variable} ${newsreader.variable}`}>
+            <head>
+                <link rel="preconnect" href="https://github-contributions-api.jogruber.de" crossOrigin="anonymous" />
+            </head>
             <body>
                 <Shell doc={doc}>{children}</Shell>
             </body>

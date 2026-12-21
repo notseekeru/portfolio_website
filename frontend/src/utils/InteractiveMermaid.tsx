@@ -1,7 +1,7 @@
 "use client";
 
 import mermaid from "mermaid";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
@@ -29,53 +29,46 @@ function PanControls({ transformRef }: { transformRef: React.RefObject<ReactZoom
         [transformRef],
     );
 
-    const btn = "flex items-center justify-center w-7 h-7 rounded-md bg-surface/80 border border-border text-muted hover:text-bone hover:bg-surface hover:border-amber/50 transition-colors focus:outline-none focus:ring-1 focus:ring-amber/50 select-none";
+    const btn = "flex items-center justify-center w-7 h-7 rounded-md bg-surface/80 border border-border text-muted hover:text-bone hover:bg-surface hover:border-amber/50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/50 select-none";
 
     return (
         <div className="absolute bottom-3 right-3 z-20 grid grid-cols-3 gap-0.5">
-            <button type="button" className={btn} onClick={() => transformRef.current?.zoomIn(0.5, 200)} aria-label="Zoom in" tabIndex={-1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Zoom in</title>
+            <button type="button" className={btn} onClick={() => transformRef.current?.zoomIn(0.5, 200)} aria-label="Zoom in">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.35-4.35M11 8v6M8 11h6" />
                 </svg>
             </button>
-            <button type="button" className={btn} onClick={() => pan(0, PAN_STEP)} aria-label="Pan up" tabIndex={-1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Pan up</title>
+            <button type="button" className={btn} onClick={() => pan(0, PAN_STEP)} aria-label="Pan up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m18 15-6-6-6 6" />
                 </svg>
             </button>
-            <button type="button" className={btn} onClick={() => transformRef.current?.zoomOut(0.5, 200)} aria-label="Zoom out" tabIndex={-1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Zoom out</title>
+            <button type="button" className={btn} onClick={() => transformRef.current?.zoomOut(0.5, 200)} aria-label="Zoom out">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.35-4.35M8 11h6" />
                 </svg>
             </button>
-            <button type="button" className={btn} onClick={() => pan(PAN_STEP, 0)} aria-label="Pan left" tabIndex={-1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Pan left</title>
+            <button type="button" className={btn} onClick={() => pan(PAN_STEP, 0)} aria-label="Pan left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m15 18-6-6 6-6" />
                 </svg>
             </button>
-            <button type="button" className={`${btn} bg-ink/80`} onClick={() => transformRef.current?.centerView(1, 200)} aria-label="Reset view" tabIndex={-1}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Reset view</title>
+            <button type="button" className={`${btn} bg-ink/80`} onClick={() => transformRef.current?.centerView(1, 200)} aria-label="Reset view">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="3" />
                     <path d="M12 2v4m0 12v4m10-10h-4M6 12H2" />
                 </svg>
             </button>
-            <button type="button" className={btn} onClick={() => pan(-PAN_STEP, 0)} aria-label="Pan right" tabIndex={-1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Pan right</title>
+            <button type="button" className={btn} onClick={() => pan(-PAN_STEP, 0)} aria-label="Pan right">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m9 18 6-6-6-6" />
                 </svg>
             </button>
             <div />
-            <button type="button" className={btn} onClick={() => pan(0, -PAN_STEP)} aria-label="Pan down" tabIndex={-1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <title>Pan down</title>
+            <button type="button" className={btn} onClick={() => pan(0, -PAN_STEP)} aria-label="Pan down">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m6 9 6 6 6-6" />
                 </svg>
             </button>
@@ -92,6 +85,9 @@ export default function InteractiveMermaid({ chart }: InteractiveMermaidProps) {
     const [svgContent, setSvgContent] = useState<string>("");
     const [isFullscreen, setIsFullscreen] = useState(false);
     const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
+    const fullscreenRef = useRef<HTMLDivElement>(null);
+    const fullscreenButtonRef = useRef<HTMLButtonElement>(null);
+    const wasFullscreenRef = useRef(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -169,42 +165,69 @@ export default function InteractiveMermaid({ chart }: InteractiveMermaidProps) {
     }, [chart]);
 
     useEffect(() => {
-        const ctx = transformRef.current;
-        if (!ctx) return;
-
-        const onKeyDown = (e: KeyboardEvent) => {
-            const { positionX, positionY, scale } = ctx.state;
-            const step = PAN_STEP;
-            switch (e.key) {
-                case "ArrowUp":
-                    e.preventDefault();
-                    ctx.setTransform(positionX, positionY + step, scale, 120);
-                    break;
-                case "ArrowDown":
-                    e.preventDefault();
-                    ctx.setTransform(positionX, positionY - step, scale, 120);
-                    break;
-                case "ArrowLeft":
-                    e.preventDefault();
-                    ctx.setTransform(positionX + step, positionY, scale, 120);
-                    break;
-                case "ArrowRight":
-                    e.preventDefault();
-                    ctx.setTransform(positionX - step, positionY, scale, 120);
-                    break;
+        if (!isFullscreen) {
+            if (wasFullscreenRef.current) {
+                wasFullscreenRef.current = false;
+                fullscreenButtonRef.current?.focus();
+            }
+            return;
+        }
+        wasFullscreenRef.current = true;
+        const root = fullscreenRef.current;
+        root?.focus();
+        const onKey = (e: globalThis.KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setIsFullscreen(false);
+                return;
+            }
+            if (e.key !== "Tab" || !root) return;
+            const focusable = root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
             }
         };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [isFullscreen]);
 
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, []);
+    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        const ctx = transformRef.current;
+        if (!ctx) return;
+        const { positionX, positionY, scale } = ctx.state;
+        const step = PAN_STEP;
+        switch (e.key) {
+            case "ArrowUp":
+                e.preventDefault();
+                ctx.setTransform(positionX, positionY + step, scale, 120);
+                break;
+            case "ArrowDown":
+                e.preventDefault();
+                ctx.setTransform(positionX, positionY - step, scale, 120);
+                break;
+            case "ArrowLeft":
+                e.preventDefault();
+                ctx.setTransform(positionX + step, positionY, scale, 120);
+                break;
+            case "ArrowRight":
+                e.preventDefault();
+                ctx.setTransform(positionX - step, positionY, scale, 120);
+                break;
+        }
+    };
 
     const toggleFullscreen = () => setIsFullscreen(!isFullscreen);
 
     const viewer = (
         <div className="relative flex items-center justify-center w-full h-full">
             {/* biome-ignore lint/security/noDangerouslySetInnerHtml: mermaid renders raw SVG */}
-            <div className="w-full h-full flex items-center justify-center [&>svg]:max-w-none [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: svgContent }} role="img" aria-label="Diagram preview" />
+            <div className="w-full h-full flex items-center justify-center [&>svg]:max-w-none [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: svgContent }} />
         </div>
     );
 
@@ -220,11 +243,14 @@ export default function InteractiveMermaid({ chart }: InteractiveMermaidProps) {
 
     const shell = (
         <div
+            role="application"
+            aria-label="Interactive diagram"
+            onKeyDown={handleKeyDown}
             className={`relative flex-1 min-h-0 w-full ${isFullscreen ? "h-full" : "h-[60vh] min-h-[420px] max-h-[750px]"} overflow-hidden rounded-lg border border-border bg-surface/40 bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] bg-[size:24px_24px]`}
         >
             {diagramView}
             <PanControls transformRef={transformRef} />
-            <button type="button" onClick={toggleFullscreen} className="absolute top-4 right-4 z-10 rounded bg-surface/80 p-2 text-muted hover:text-bone hover:bg-surface border border-border transition-colors" aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+            <button ref={fullscreenButtonRef} type="button" onClick={toggleFullscreen} className="absolute top-4 right-4 z-10 rounded bg-surface/80 p-2 text-muted hover:text-bone hover:bg-surface border border-border transition-colors" aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={fsIconPath} />
                 </svg>
@@ -235,7 +261,7 @@ export default function InteractiveMermaid({ chart }: InteractiveMermaidProps) {
     if (!isFullscreen) return shell;
 
     return createPortal(
-        <div className="fixed inset-0 z-[100] flex flex-col" style={{ backgroundColor: MERMAID_THEME.ink }}>
+        <div ref={fullscreenRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Diagram fullscreen" className="fixed inset-0 z-[100] flex flex-col overscroll-contain" style={{ backgroundColor: MERMAID_THEME.ink }}>
             {shell}
         </div>,
         document.body,

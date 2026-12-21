@@ -65,6 +65,11 @@ export default function CopyPortfolio({ doc }: { doc: string }) {
                 onClick={handleClick}
                 onMouseEnter={openPreview}
                 onMouseLeave={scheduleClose}
+                onFocus={openPreview}
+                onBlur={scheduleClose}
+                onKeyDown={(event) => {
+                    if (event.key === "Escape") setOpen(false);
+                }}
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 aria-controls={open ? "copy-ai-preview" : undefined}
@@ -74,15 +79,15 @@ export default function CopyPortfolio({ doc }: { doc: string }) {
                     <rect width="14" height="14" x="8" y="8" rx="2" />
                     <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                 </svg>
-                {copied ? <span>Copied ✓</span> : <span>Copy to AI</span>}
+                <span aria-live="polite">{copied ? "Copied ✓" : "Copy to AI"}</span>
             </button>
 
             {open && (
-                <div id="copy-ai-preview" role="dialog" onMouseEnter={openPreview} onMouseLeave={scheduleClose} className="absolute right-0 top-full mt-2 z-[60] w-[24rem] max-w-[calc(100vw-2rem)] border border-border bg-surface shadow-2xl">
+                <div id="copy-ai-preview" role="dialog" aria-label="Copy portfolio preview" onMouseEnter={openPreview} onMouseLeave={scheduleClose} className="absolute right-0 top-full mt-2 z-[60] w-[24rem] max-w-[calc(100vw-2rem)] border border-border bg-surface shadow-2xl">
                     <div className="px-3 py-2 border-b border-border bg-ink/60">
-                        <p className="font-mono text-[11px] uppercase tracking-widest text-muted">Copy portfolio to AI</p>
+                        <p className="font-mono text-[11px] uppercase tracking-widest text-muted">Copy Portfolio to AI</p>
                     </div>
-                    <pre className="max-h-56 overflow-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-bone whitespace-pre-wrap break-words" data-lenis-prevent>
+                    <pre className="max-h-56 overflow-auto overscroll-contain px-3 py-2 font-mono text-[11px] leading-relaxed text-bone whitespace-pre-wrap break-words" data-lenis-prevent>
                         {previewBody}
                     </pre>
                     <div className="px-3 py-2 border-t border-border">

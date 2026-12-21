@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
@@ -32,9 +32,39 @@ const iconMap: Record<string, IconType> = {
 };
 
 const displayAddress = (p: ProjectItem) => (p.link ?? p.github ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+const projectSlug = (title: string) =>
+    title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+const MONTH_YEAR = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", timeZone: "UTC" });
 
 export default function Projects({ posts }: { posts: BlogMeta[] }) {
     const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+
+    useEffect(() => {
+        const sync = () => {
+            const slug = new URLSearchParams(window.location.search).get("project");
+            setActiveProject(personalData.projects.find((project) => projectSlug(project.title) === slug) ?? null);
+        };
+        sync();
+        window.addEventListener("popstate", sync);
+        return () => window.removeEventListener("popstate", sync);
+    }, []);
+
+    const openProject = (project: ProjectItem) => {
+        setActiveProject(project);
+        const url = new URL(window.location.href);
+        url.searchParams.set("project", projectSlug(project.title));
+        window.history.pushState(null, "", url.toString());
+    };
+
+    const closeProject = () => {
+        setActiveProject(null);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("project");
+        window.history.replaceState(null, "", url.toString());
+    };
 
     return (
         <VideoWall locked={activeProject !== null}>
@@ -44,22 +74,22 @@ export default function Projects({ posts }: { posts: BlogMeta[] }) {
                         <m.span variants={slideIn} className="font-mono text-xs tracking-widest text-accent">
                             01 / WORK
                         </m.span>
-                        <m.h1 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
+                        <m.h2 variants={maskRise} className="font-display text-4xl lg:text-6xl text-bone mt-3 mb-5">
                             Projects
-                        </m.h1>
+                        </m.h2>
                         <m.p variants={fade} className="text-muted max-w-lg">
-                            Things I've built, broken, and learned from.
+                            Things I’ve built, broken, and learned from.
                         </m.p>
                     </m.div>
 
                     <m.div variants={stagger(0.06)} initial="hidden" whileInView="show" viewport={revealViewport} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         {personalData.projects.map((project) => (
-                            <ProjectCard key={project.title} project={project} onOpen={() => setActiveProject(project)} />
+                            <ProjectCard key={project.title} project={project} onOpen={() => openProject(project)} />
                         ))}
                     </m.div>
                 </div>
 
-                <AnimatePresence>{activeProject && <ProjectModal project={activeProject} posts={posts} onClose={() => setActiveProject(null)} />}</AnimatePresence>
+                <AnimatePresence>{activeProject && <ProjectModal project={activeProject} posts={posts} onClose={closeProject} />}</AnimatePresence>
             </div>
         </VideoWall>
     );
@@ -74,30 +104,16 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
     const { setHovered } = useVideoWall();
     const address = displayAddress(project);
     const actions: { href?: string; label: string }[] = [];
-    if (project.link) actions.push({ href: project.link, label: "Live site" });
-    if (project.github) actions.push({ href: project.github, label: "Source code" });
+    if (project.link) actions.push({ href: project.link, label: "Live Site" });
+    if (project.github) actions.push({ href: project.github, label: "Source Code" });
     // No live target and no repo is a state, not a gap: the bar still carries the card's artifact.
     const cells = actions.length ? actions : [{ label: project.blogs?.length ? "Writeup" : "Details" }];
     const cellClass = (i: number) => `flex items-center gap-2 px-5 py-3 font-mono text-xs transition-colors hover:bg-ink/40 ${i === 0 ? "text-accent" : "text-muted hover:text-accent"}`;
 
     return (
-        <m.article
-            variants={pop}
-            whileHover={{ y: -4 }}
-            onMouseEnter={() => project.video && setHovered(project.title)}
-            onMouseLeave={() => project.video && setHovered(null)}
-            className="cursor-pointer min-w-0 w-full"
-            onClick={onOpen}
-            onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onOpen();
-                }
-            }}
-            aria-label={`Open ${project.title}`}
-        >
+        <m.article variants={pop} whileHover={{ y: -4 }} onMouseEnter={() => project.video && setHovered(project.title)} onMouseLeave={() => project.video && setHovered(null)} className="min-w-0 w-full">
             <div className="group relative flex flex-col border border-border bg-surface hover:border-accent/40 transition-colors duration-300 h-full">
-                <div className="flex flex-col h-full w-full text-left cursor-pointer">
+                <div className="flex flex-col h-full w-full text-left">
                     <div className="relative">
                         {/* browser chrome */}
                         <div className="flex items-center gap-2 border-b border-border bg-ink/60 pl-3 pr-1 h-8">
@@ -124,7 +140,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
                                 // AI HERE: the wall keys videos on project titles; a duplicate title would collide, switch to a stable id then.
                                 <LazyVideo id={project.title} src={project.video} className="h-full w-full object-contain" />
                             ) : project.image ? (
-                                <img src={project.image} alt={project.title} className="h-full w-full object-contain" />
+                                <img src={project.image} alt={project.title} width={1600} height={900} loading="lazy" className="h-full w-full object-contain" />
                             ) : (
                                 <div className="text-5xl text-muted/40 group-hover:text-accent/60 transition-colors duration-300 select-none">{project.icon ? <ProjectIcon icon={project.icon} /> : <span className="text-5xl font-display text-muted/40">{project.title.charAt(0)}</span>}</div>
                             )}
@@ -145,11 +161,11 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
                             </div>
                         )}
 
-                        <div className={`-mx-5 -mb-5 mt-4 grid border-t border-border ${cells.length > 1 ? "grid-cols-2 divide-x divide-border" : "grid-cols-1"}`}>
+                        <div className={`-mx-5 -mb-5 mt-4 grid border-t border-border relative z-20 ${cells.length > 1 ? "grid-cols-2 divide-x divide-border" : "grid-cols-1"}`}>
                             {cells.map((cell, i) =>
                                 cell.href ? (
                                     <a key={cell.label} href={cell.href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className={cellClass(i)}>
-                                        {cell.label === "Source code" ? <GitHubIcon size={13} /> : <ExternalArrow size={12} />}
+                                        {cell.label === "Source Code" ? <GitHubIcon size={13} /> : <ExternalArrow size={12} />}
                                         {cell.label}
                                     </a>
                                 ) : (
@@ -162,6 +178,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
                         </div>
                     </div>
                 </div>
+                <button type="button" onClick={onOpen} aria-label={`Open ${project.title}`} className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
             </div>
         </m.article>
     );
@@ -169,7 +186,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
 
 function ProjectIcon({ icon, size = 28 }: { icon: string; size?: number }) {
     const Icon = iconMap[icon];
-    if (Icon) return <Icon size={size} />;
+    if (Icon) return <Icon size={size} aria-hidden="true" />;
     return null;
 }
 
@@ -197,8 +214,20 @@ interface ProjectModalProps {
 }
 
 function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const previousFocus = useRef<HTMLElement | null>(null);
+    const [reducedMotion, setReducedMotion] = useState(false);
     const relatedBlogs = (project.blogs ?? []).map((slug) => posts.find((b) => b.slug === slug)).filter((b): b is BlogMeta => Boolean(b));
     const address = displayAddress(project);
+
+    useEffect(() => {
+        const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const sync = () => setReducedMotion(query.matches);
+        sync();
+        query.addEventListener("change", sync);
+        return () => query.removeEventListener("change", sync);
+    }, []);
 
     useEffect(() => {
         const previous = document.body.style.overflow;
@@ -209,8 +238,31 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
     }, []);
 
     useEffect(() => {
+        previousFocus.current = document.activeElement as HTMLElement | null;
+        closeButtonRef.current?.focus();
+        return () => previousFocus.current?.focus();
+    }, []);
+
+    useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
+            if (e.key === "Escape") {
+                onClose();
+                return;
+            }
+            if (e.key !== "Tab") return;
+            const root = dialogRef.current;
+            if (!root) return;
+            const focusable = root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
         };
         window.addEventListener("keydown", handleKey);
         return () => window.removeEventListener("keydown", handleKey);
@@ -220,11 +272,12 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <m.button type="button" aria-label="Close" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0 bg-zinc-950/70 backdrop-blur-md cursor-default" />
             <m.div
+                ref={dialogRef}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 16 }}
                 transition={{ duration: 0.28, ease: "easeOut" }}
-                className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-border bg-surface rounded-2xl shadow-2xl"
+                className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain border border-border bg-surface rounded-2xl shadow-2xl"
                 data-lenis-prevent
                 role="dialog"
                 aria-modal="true"
@@ -243,9 +296,9 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
                     <div className="relative h-56 sm:h-72 lg:h-[32rem] bg-ink/60 overflow-hidden flex items-center justify-center">
                         {project.status && <span className="absolute left-4 top-4 z-10 border border-accent/40 bg-ink/80 px-2.5 py-1 text-xs font-mono text-accent">{project.status}</span>}
                         {project.video ? (
-                            <video src={project.video} autoPlay muted loop playsInline className="h-full w-full object-contain" />
+                            <video src={project.video} autoPlay={!reducedMotion} controls muted loop playsInline aria-label={`${project.title} preview`} className="h-full w-full object-contain" />
                         ) : project.image ? (
-                            <img src={project.image} alt={project.title} className="h-full w-full object-contain" />
+                            <img src={project.image} alt={project.title} width={1600} height={900} className="h-full w-full object-contain" />
                         ) : (
                             <div className="text-6xl text-muted/40 select-none">{project.icon ? <ProjectIcon icon={project.icon} size={48} /> : <span className="text-6xl font-display text-muted/40">{project.title.charAt(0)}</span>}</div>
                         )}
@@ -255,7 +308,7 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
                 <div className="p-6 lg:p-8">
                     <div className="flex items-start justify-between gap-4 mb-3">
                         <h3 className="font-display text-bone text-2xl leading-snug">{project.title}</h3>
-                        <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 text-zinc-500 hover:text-zinc-100 transition-colors p-1">
+                        <button ref={closeButtonRef} type="button" onClick={onClose} aria-label="Close" className="shrink-0 text-zinc-500 hover:text-zinc-100 transition-colors p-1">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <line x1="18" y1="6" x2="6" y2="18" />
                                 <line x1="6" y1="6" x2="18" y2="18" />
@@ -283,7 +336,7 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
                                     <Link key={blog.slug} href={`/blog/${blog.slug}`} className="group/link flex items-center justify-between gap-4 px-4 py-3 border border-border bg-surface/40 hover:border-accent/40 transition-colors">
                                         <div>
                                             <div className="text-sm text-bone group-hover/link:text-accent transition-colors">{blog.title}</div>
-                                            {blog.date && <div className="text-xs text-zinc-600 font-mono mt-0.5">{new Date(blog.date).toLocaleDateString("en-US", { year: "numeric", month: "short" })}</div>}
+                                            {blog.date && <div className="text-xs text-zinc-600 font-mono mt-0.5">{MONTH_YEAR.format(new Date(blog.date))}</div>}
                                         </div>
                                         <span className="text-zinc-600 group-hover/link:text-accent transition-colors">
                                             <ChevronRight size={14} />
@@ -299,13 +352,13 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
                             {project.link && (
                                 <a href={project.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-accent text-base font-mono hover:underline underline-offset-2">
                                     <ExternalArrow size={16} />
-                                    Live site
+                                    Live Site
                                 </a>
                             )}
                             {project.github && (
                                 <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted text-base font-mono hover:text-accent transition-colors">
                                     <GitHubIcon size={16} />
-                                    Source code
+                                    Source Code
                                 </a>
                             )}
                         </div>

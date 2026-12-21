@@ -12,7 +12,8 @@ import { GitHubIcon } from "./icons/Icons";
 // today before slicing.
 const SOURCE = "https://github-contributions-api.jogruber.de/v4/notseekeru";
 const WINDOW = 365;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+const DAY = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 const HEAT = ["bg-border/60", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4"];
 const ROW = 18; // h-3.5 (14px) + gap-1 (4px)
 const COLS = Math.ceil(WINDOW / 7);
@@ -61,19 +62,19 @@ export default function GitHubActivity() {
     // While the fetch is in flight the same COLS×7 grid is reserved with level -1 placeholders,
     // so the section settles into shape instead of appearing whole.
     const cols: { key: string; label?: string; cells: Day[] }[] = days
-        ? weeks.map((week, i) => ({ key: week[0].d, label: month(week[0].d) !== month(weeks[Math.max(i - 1, 0)][0].d) ? MONTHS[month(week[0].d)] : undefined, cells: week }))
+        ? weeks.map((week, i) => ({ key: week[0].d, label: month(week[0].d) !== month(weeks[Math.max(i - 1, 0)][0].d) ? MONTH.format(new Date(week[0].d)) : undefined, cells: week }))
         : Array.from({ length: COLS }, (_, i) => ({ key: `s${i}`, cells: Array.from({ length: 7 }, (_, j) => ({ d: `s${i}-${j}`, c: -1, l: -1 })) }));
 
     // Motion binds whileInView at mount, so enabling it after the fetch left every column stuck at hidden. The loading grid stays outside motion.
     const column = (col: { key: string; cells: Day[] }, i: number) => {
         const style = i === 0 && short ? { marginTop: short * ROW } : undefined;
-        const spans = col.cells.map((day) => <span key={day.d} title={day.c < 0 ? undefined : `${day.c} contribution${day.c === 1 ? "" : "s"} on ${day.d}`} className={`h-3.5 w-3.5 ${day.l < 0 ? RESERVED : (HEAT[day.l] ?? HEAT[0])}`} />);
+        const spans = col.cells.map((day) => <span key={day.d} title={day.c < 0 ? undefined : `${day.c} contribution${day.c === 1 ? "" : "s"} on ${DAY.format(new Date(day.d))}`} className={`h-3.5 w-3.5 ${day.l < 0 ? RESERVED : (HEAT[day.l] ?? HEAT[0])}`} />);
         return days ? (
-            <m.div key={col.key} variants={wave} style={style} className="flex w-3.5 shrink-0 flex-col gap-1">
+            <m.div key={col.key} variants={wave} style={style} className="flex w-3.5 shrink-0 flex-col gap-1 [contain-intrinsic-size:14px_122px] [content-visibility:auto]">
                 {spans}
             </m.div>
         ) : (
-            <div key={col.key} style={style} className="flex w-3.5 shrink-0 flex-col gap-1">
+            <div key={col.key} style={style} className="flex w-3.5 shrink-0 flex-col gap-1 [contain-intrinsic-size:14px_122px] [content-visibility:auto]">
                 {spans}
             </div>
         );

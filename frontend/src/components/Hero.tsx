@@ -13,7 +13,7 @@ export default function Hero({ doc }: { doc: string }) {
                 <div>
                     <span className="enter-slide inline-block bg-ink/40 border border-border text-muted font-mono text-xs tracking-widest px-3 py-1 mb-8">{personalData.location}</span>
                     <h1 className="enter-rise font-display text-5xl lg:text-7xl leading-tight text-bone" style={{ animationDelay: "60ms" }}>
-                        Hi, I'm
+                        Hi, I’m
                         <br />
                         <span className="text-accent">{personalData.name}</span>
                     </h1>
@@ -26,10 +26,10 @@ export default function Hero({ doc }: { doc: string }) {
 
                     <div className="enter-rise mt-10 flex flex-wrap items-center gap-4" style={{ animationDelay: "240ms" }}>
                         <Link href="/#contact" className="px-6 py-3.5 bg-accent text-ink font-semibold text-sm hover:bg-accent/85 transition-colors">
-                            Get in touch
+                            Get in Touch
                         </Link>
                         <Link href="/#projects" className="px-6 py-3.5 border border-border text-bone font-medium text-sm hover:border-accent hover:text-accent transition-colors">
-                            View work
+                            View Work
                         </Link>
                     </div>
 
@@ -56,7 +56,7 @@ export default function Hero({ doc }: { doc: string }) {
                 <div className="enter-photo relative hidden sm:block">
                     <div className="relative w-64 h-64 lg:w-80 lg:h-80 ml-auto">
                         <div className="h-full w-full overflow-hidden border border-border bg-surface">
-                            <img src={personalData.profilePicture} alt={personalData.name} className="h-full w-full object-cover" />
+                            <img src={personalData.profilePicture} alt={personalData.name} width={800} height={600} fetchPriority="high" className="h-full w-full object-cover" />
                         </div>
                         <span className="absolute -bottom-4 -left-4 h-16 w-16 bg-amber text-ink flex items-center justify-center text-2xl font-display">{personalData.name.charAt(0)}</span>
                     </div>
