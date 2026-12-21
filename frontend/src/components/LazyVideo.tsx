@@ -2,12 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-const MAX_PLAYING = 3;
-const ROTATE_MS = 3000;
-
 interface Wall {
     report: (id: string, visible: boolean) => void;
-    setHovered: (id: string | null) => void;
     isPlaying: (id: string) => boolean;
     frozen: boolean;
 }
@@ -16,14 +12,7 @@ const WallContext = createContext<Wall | null>(null);
 
 export function VideoWall({ locked, children }: { locked: boolean; children: ReactNode }) {
     const [visible, setVisible] = useState<Set<string>>(() => new Set());
-    const [picked, setPicked] = useState<Set<string>>(() => new Set());
-    const [hovered, setHovered] = useState<string | null>(null);
     const [frozen, setFrozen] = useState(false);
-    const visibleRef = useRef(visible);
-
-    useEffect(() => {
-        visibleRef.current = visible;
-    }, [visible]);
 
     useEffect(() => {
         const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -43,41 +32,9 @@ export function VideoWall({ locked, children }: { locked: boolean; children: Rea
         });
     }, []);
 
-    const anyVisible = visible.size > 0;
+    const isPlaying = useCallback((id: string) => !frozen && !locked && visible.has(id), [frozen, locked, visible]);
 
-    useEffect(() => {
-        if (frozen || !anyVisible) {
-            setPicked(new Set());
-            return;
-        }
-        const pick = () => {
-            const ids = [...visibleRef.current];
-            for (let i = ids.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [ids[i], ids[j]] = [ids[j], ids[i]];
-            }
-            const next = new Set(ids.slice(0, MAX_PLAYING));
-            console.assert(
-                [...next].every((id) => visibleRef.current.has(id)),
-                "video wall picked an offscreen video",
-            );
-            setPicked(next);
-        };
-        pick();
-        const timer = setInterval(pick, ROTATE_MS);
-        return () => clearInterval(timer);
-    }, [frozen, anyVisible]);
-
-    const isPlaying = useCallback(
-        (id: string) => {
-            if (frozen || locked) return false;
-            if (hovered) return id === hovered;
-            return picked.has(id) && visible.has(id);
-        },
-        [frozen, locked, hovered, picked, visible],
-    );
-
-    const value = useMemo(() => ({ report, setHovered, isPlaying, frozen }), [report, isPlaying, frozen]);
+    const value = useMemo(() => ({ report, isPlaying, frozen }), [report, isPlaying, frozen]);
 
     return <WallContext.Provider value={value}>{children}</WallContext.Provider>;
 }

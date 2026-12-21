@@ -8,7 +8,7 @@ import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";
 import { GitHubIcon } from "./icons/Icons";
-import LazyVideo, { VideoWall, useVideoWall } from "./LazyVideo";
+import LazyVideo, { VideoWall } from "./LazyVideo";
 import type { BlogMeta } from "../utils/blogLoader";
 import type { ProjectItem } from "../data/personalData";
 
@@ -101,7 +101,6 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, onOpen }: ProjectCardProps) {
-    const { setHovered } = useVideoWall();
     const address = displayAddress(project);
     const actions: { href?: string; label: string }[] = [];
     if (project.link) actions.push({ href: project.link, label: "Live Site" });
@@ -111,7 +110,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
     const cellClass = (i: number) => `flex items-center gap-2 px-5 py-3 font-mono text-xs transition-colors hover:bg-ink/40 ${i === 0 ? "text-accent" : "text-muted hover:text-accent"}`;
 
     return (
-        <m.article variants={pop} whileHover={{ y: -4 }} onMouseEnter={() => project.video && setHovered(project.title)} onMouseLeave={() => project.video && setHovered(null)} className="min-w-0 w-full">
+        <m.article variants={pop} whileHover={{ y: -4 }} className="min-w-0 w-full">
             <div className="group relative flex flex-col border border-border bg-surface hover:border-accent/40 transition-colors duration-300 h-full">
                 <div className="flex flex-col h-full w-full text-left">
                     <div className="relative">
