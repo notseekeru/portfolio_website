@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import * as m from "motion/react-m";
 import type { BlogMeta } from "../utils/blogLoader";
+import { toUtcDate } from "../utils/date";
 import { fade, maskRise, stagger } from "../utils/reveal";
 import { ArrowLeftIcon } from "./icons/Icons";
 import MermaidRenderer from "./MermaidRenderer";
@@ -24,7 +25,7 @@ export default function BlogPostContent({ post, html }: { post: BlogMeta; html: 
         window.scrollTo({ top: 0, behavior: "instant" });
     }, []);
 
-    const formattedDate = post.date ? DATE_FORMAT.format(new Date(post.date)) : "";
+    const formattedDate = post.date ? DATE_FORMAT.format(toUtcDate(post.date)) : "";
 
     return (
         <div className="min-h-screen pt-28 pb-24">

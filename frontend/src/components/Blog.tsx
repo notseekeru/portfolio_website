@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import type { BlogMeta } from "../utils/blogLoader";
+import { toUtcDate } from "../utils/date";
 import { fade, maskRise, slideIn, stagger, revealViewport } from "../utils/reveal";
 
 const POSTS_PER_PAGE = 6;
@@ -99,7 +100,7 @@ interface BlogRowProps {
 
 function fmtDate(date: string): string {
     if (!date) return "";
-    return DATE_FORMAT.format(new Date(date));
+    return DATE_FORMAT.format(toUtcDate(date));
 }
 
 function Arrow() {

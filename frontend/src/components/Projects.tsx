@@ -7,6 +7,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import personalData from "../data/personalData";
 import { fade, maskRise, pop, slideIn, stagger, revealViewport } from "../utils/reveal";
+import { toUtcDate } from "../utils/date";
 import { GitHubIcon } from "./icons/Icons";
 import LazyVideo, { VideoWall } from "./LazyVideo";
 import type { BlogMeta } from "../utils/blogLoader";
@@ -335,7 +336,7 @@ function ProjectModal({ project, posts, onClose }: ProjectModalProps) {
                                     <Link key={blog.slug} href={`/blog/${blog.slug}`} className="group/link flex items-center justify-between gap-4 px-4 py-3 border border-border bg-surface/40 hover:border-accent/40 transition-colors">
                                         <div>
                                             <div className="text-sm text-bone group-hover/link:text-accent transition-colors">{blog.title}</div>
-                                            {blog.date && <div className="text-xs text-zinc-600 font-mono mt-0.5">{MONTH_YEAR.format(new Date(blog.date))}</div>}
+                                            {blog.date && <div className="text-xs text-zinc-600 font-mono mt-0.5">{MONTH_YEAR.format(toUtcDate(blog.date))}</div>}
                                         </div>
                                         <span className="text-zinc-600 group-hover/link:text-accent transition-colors">
                                             <ChevronRight size={14} />
